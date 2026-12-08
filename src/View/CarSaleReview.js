@@ -59,7 +59,7 @@ const CarSaleReview = ({ data, onEdit }) => {
   const heavyTruckValues =
     data.vehiculo.clase?.toLocaleLowerCase() === 'camión pesado'
       ? [
-          ['Ejes', data.vehiculo.ejes],
+          ...(data.vehiculo.ejes ? [['Ejes', data.vehiculo.ejes]] : []),
           ['Tara', data.vehiculo.tara],
           ['Tipo de capacidad', data.vehiculo.tipo_capacidad],
           ['Capacidad de carga', data.vehiculo.cap_carga],
@@ -79,17 +79,24 @@ const CarSaleReview = ({ data, onEdit }) => {
       ],
     },
     {
+      title: 'Vendedor',
+      accent: '#8a6540',
+      summary: `${partyName(data.vendedor)} · ${data.vendedor.documento || emptyValue}`,
+      step: 1,
+      groups: personGroups(data.vendedor),
+    },
+    {
       title: 'Comprador',
       accent: '#2f7c70',
       summary: `${partyName(data.comprador)} · ${data.comprador.documento || emptyValue}`,
-      step: 1,
+      step: 2,
       groups: personGroups(data.comprador),
     },
     {
       title: 'Vehículo',
       accent: '#b37d24',
       summary: `${data.vehiculo.placa || emptyValue} · ${vehicleTitle}`,
-      step: 2,
+      step: 3,
       groups: [
         {
           title: 'Identificación del vehículo',
@@ -123,13 +130,6 @@ const CarSaleReview = ({ data, onEdit }) => {
           ],
         },
       ],
-    },
-    {
-      title: 'Vendedor',
-      accent: '#8a6540',
-      summary: `${partyName(data.vendedor)} · ${data.vendedor.documento || emptyValue}`,
-      step: 3,
-      groups: personGroups(data.vendedor),
     },
     {
       title: 'Firma y venta',

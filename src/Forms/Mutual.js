@@ -122,6 +122,9 @@ export default function Mutual({
   });
   const hasGuarantor = terms.guaranteeType === 'PERSONAL_GUARANTOR';
   const hasVehiclePledge = terms.guaranteeType === 'VEHICLE_PLEDGE';
+  const needsGuaranteeStep = (type) =>
+    (type === 'PERSONAL_GUARANTOR' && !guarantor.documento) ||
+    (type === 'VEHICLE_PLEDGE' && !pledgedVehicle.placa);
   const steps = [
     ...baseSteps,
     ...(hasGuarantor
@@ -255,6 +258,7 @@ export default function Mutual({
             remove: agents.remove,
           }}
           click={next}
+          nextLabel={returnToReview ? 'Volver a la revisión' : 'Continuar'}
         />
       )}
       {activeStep === 1 && (
@@ -269,6 +273,7 @@ export default function Mutual({
           }}
           click={next}
           back={() => setActiveStep(0)}
+          review={returnToReview}
         />
       )}
       {activeStep === 2 && (
@@ -283,6 +288,7 @@ export default function Mutual({
           }}
           click={next}
           back={() => setActiveStep(1)}
+          review={returnToReview}
         />
       )}
       {activeStep === 3 && (
@@ -291,16 +297,10 @@ export default function Mutual({
           onSubmit={(values) => {
             setTerms(values);
             if (returnToReview) {
-              const needsGuarantor =
-                values.guaranteeType === 'PERSONAL_GUARANTOR' &&
-                !guarantor.documento;
-              const needsVehicle =
-                values.guaranteeType === 'VEHICLE_PLEDGE' &&
-                !pledgedVehicle.placa;
-              const needsGuaranteeStep = needsGuarantor || needsVehicle;
-              setReturnToReview(needsGuaranteeStep);
+              const needsGuarantee = needsGuaranteeStep(values.guaranteeType);
+              setReturnToReview(needsGuarantee);
               setActiveStep(
-                needsGuaranteeStep
+                needsGuarantee
                   ? baseSteps.length
                   : baseSteps.length +
                       (['PERSONAL_GUARANTOR', 'VEHICLE_PLEDGE'].includes(
@@ -315,6 +315,11 @@ export default function Mutual({
             }
           }}
           onBack={() => setActiveStep(2)}
+          goesToReview={(type) =>
+            returnToReview
+              ? !needsGuaranteeStep(type)
+              : !['PERSONAL_GUARANTOR', 'VEHICLE_PLEDGE'].includes(type)
+          }
         />
       )}
       {hasGuarantor && activeStep === 4 && (
@@ -329,6 +334,7 @@ export default function Mutual({
           }}
           click={next}
           back={() => setActiveStep(3)}
+          review
         />
       )}
       {hasVehiclePledge && activeStep === 4 && (
@@ -346,6 +352,7 @@ export default function Mutual({
           }}
           click={next}
           back={() => setActiveStep(3)}
+          review
         />
       )}
       {activeStep === reviewStep && (

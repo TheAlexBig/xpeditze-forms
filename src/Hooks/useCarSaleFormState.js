@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { DataPerson } from '../Data/DataPerson';
 import { DataCar } from '../Data/DataCar';
 import { DataDetails } from '../Data/DataDetails';
@@ -10,9 +16,13 @@ import {
 } from '../Forms/CarSaleDraftStorage';
 
 export const initialCarSaleState = {
-  detailStates: JSON.parse(JSON.stringify(DataDetails)),
-  vendorStates: JSON.parse(JSON.stringify(DataPerson)),
-  personStates: JSON.parse(JSON.stringify(DataPerson)),
+  detailStates: {
+    ...DataDetails,
+    identifica_vendedor: '',
+    identifica_comprador: '',
+  },
+  vendorStates: { ...DataPerson, actua_por_sociedad: null },
+  personStates: { ...DataPerson, actua_por_sociedad: null },
   carStates: JSON.parse(JSON.stringify(DataCar)),
   agentStates: '',
   preparedByStates: '',
@@ -28,32 +38,78 @@ export function useCarSaleFormState() {
   const [state, setState] = useState(
     initialAutosave?.state || initialCarSaleState
   );
+  const [edits, setEdits] = useState(initialAutosave?.edits || {});
+  const [progress, setProgress] = useState(initialAutosave?.progress || null);
+  const [revision, setRevision] = useState(0);
   const [activeDraft, setActiveDraft] = useState(null);
   const [autosave, setAutosave] = useState({
     savedAt: initialAutosave?.savedAt || null,
     recovered: Boolean(initialAutosave),
     saving: false,
   });
-  const skipRecoveredInitialSave = useRef(Boolean(initialAutosave));
+  const latest = useRef(null);
+  const timer = useRef(null);
+  const hasDraft = hasFormData(state) || Object.keys(edits).length > 0;
 
+  useLayoutEffect(() => {
+    latest.current = hasDraft ? { state, edits, progress } : null;
+  }, [state, edits, progress, hasDraft]);
+
+  const flushDraft = useCallback(() => {
+    window.clearTimeout(timer.current);
+    if (!latest.current) {
+      clearCarSaleDraft(window.localStorage);
+      return null;
+    }
+    const savedAt = new Date().toISOString();
+    const { state, edits, progress } = latest.current;
+    writeCarSaleDraft(window.localStorage, state, savedAt, edits, progress);
+    return savedAt;
+  }, []);
+
+  useEffect(() => {
+    window.addEventListener('pagehide', flushDraft);
+    return () => window.removeEventListener('pagehide', flushDraft);
+  }, [flushDraft]);
+
+  const skipRecoveredInitialSave = useRef(Boolean(initialAutosave));
   useEffect(() => {
     if (skipRecoveredInitialSave.current) {
       skipRecoveredInitialSave.current = false;
       return undefined;
     }
-    if (!hasFormData(state)) {
-      clearCarSaleDraft(window.localStorage);
+    if (!hasDraft) {
+      flushDraft();
       setAutosave({ savedAt: null, recovered: false, saving: false });
       return undefined;
     }
     setAutosave((current) => ({ ...current, saving: true }));
-    const timeout = window.setTimeout(() => {
-      const savedAt = new Date().toISOString();
-      writeCarSaleDraft(window.localStorage, state, savedAt);
+    timer.current = window.setTimeout(() => {
+      const savedAt = flushDraft();
       setAutosave({ savedAt, recovered: false, saving: false });
     }, 750);
-    return () => window.clearTimeout(timeout);
-  }, [state]);
+    return () => window.clearTimeout(timer.current);
+  }, [state, edits, progress, hasDraft, flushDraft]);
+
+  const updateEdits = useCallback((field, values) => {
+    setEdits((current) => {
+      if (values) {
+        return current[field] === values
+          ? current
+          : { ...current, [field]: values };
+      }
+      if (!(field in current)) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }, []);
+
+  const resetCapture = () => {
+    setEdits({});
+    setProgress(null);
+    setRevision((current) => current + 1);
+  };
 
   const selectAgent = (agent) => {
     setState((currentState) => ({
@@ -98,6 +154,7 @@ export function useCarSaleFormState() {
   };
 
   const saveBuyer = (values) => {
+    updateEdits('personStates');
     setState((currentState) => ({
       ...currentState,
       personStates: {
@@ -108,6 +165,7 @@ export function useCarSaleFormState() {
   };
 
   const saveSeller = (values) => {
+    updateEdits('vendorStates');
     setState((currentState) => ({
       ...currentState,
       vendorStates: {
@@ -118,6 +176,7 @@ export function useCarSaleFormState() {
   };
 
   const saveVehicle = (values) => {
+    updateEdits('carStates');
     setState((currentState) => ({
       ...currentState,
       carStates: values,
@@ -125,6 +184,7 @@ export function useCarSaleFormState() {
   };
 
   const saveDetails = (values) => {
+    updateEdits('detailStates');
     setState((currentState) => ({
       ...currentState,
       detailStates: values,
@@ -140,16 +200,19 @@ export function useCarSaleFormState() {
         ...historyItem.draft.carStates,
       },
     });
+    resetCapture();
     setActiveDraft(historyItem);
   };
 
   const clearHistoryDraft = () => {
+    resetCapture();
     setState(initialCarSaleState);
     setActiveDraft(null);
   };
 
   const discardAutosavedDraft = () => {
     clearCarSaleDraft(window.localStorage);
+    resetCapture();
     setState(initialCarSaleState);
     setActiveDraft(null);
     setAutosave({ savedAt: null, recovered: false, saving: false });
@@ -157,6 +220,11 @@ export function useCarSaleFormState() {
 
   return {
     state,
+    edits,
+    updateEdits,
+    progress,
+    setProgress,
+    revision,
     activeDraft,
     selectAgent,
     selectPreparer,

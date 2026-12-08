@@ -6,6 +6,7 @@ const classSchema = Yup.object().shape({ clase: CarValidationSchema.clase });
 const tractionSchema = Yup.object().shape({
   clase: CarValidationSchema.clase,
   traccion: CarValidationSchema.traccion,
+  ejes: CarValidationSchema.ejes,
 });
 
 describe('vehicle class validation', () => {
@@ -27,10 +28,27 @@ describe('vehicle class validation', () => {
     );
   });
 
-  it('requires traction for a heavy truck', async () => {
+  it('allows heavy truck traction and axles to be omitted', async () => {
+    const vehicle = { clase: 'Camión pesado', traccion: '', ejes: '' };
+    await expect(tractionSchema.validate(vehicle)).resolves.toEqual(vehicle);
+  });
+
+  it('distinguishes a positive axle count from a traction pattern', async () => {
+    const vehicle = { clase: 'Camión pesado', traccion: '6x4', ejes: '3' };
+    await expect(tractionSchema.validate(vehicle)).resolves.toEqual(vehicle);
     await expect(
-      tractionSchema.validate({ clase: 'Camión pesado', traccion: '' })
-    ).rejects.toThrow('Campo requerido');
+      tractionSchema.validate({ ...vehicle, ejes: '6x4' })
+    ).rejects.toThrow('número entero');
+    await expect(
+      tractionSchema.validate({ ...vehicle, traccion: '3' })
+    ).rejects.toThrow('formato');
+  });
+
+  it('accepts the registered number or exactly the no-record marker', async () => {
+    const vin = CarValidationSchema.num_vin;
+    await expect(vin.validate('AB12')).resolves.toBe('AB12');
+    await expect(vin.validate('N/T')).resolves.toBe('N/T');
+    await expect(vin.validate('X N/T')).rejects.toThrow();
   });
 
   it('keeps traction optional for an automobile', async () => {

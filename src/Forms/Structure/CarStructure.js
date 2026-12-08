@@ -1,3 +1,4 @@
+import CarSaleDraftFields from './CarSaleDraftFields';
 import React, { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
@@ -124,6 +125,9 @@ const CarStructure = ({
   title,
   buttons,
   submitAction,
+  onDraftChange,
+  hasEdits,
+  draftField,
   error = '',
   options = {
     colors: [],
@@ -132,11 +136,21 @@ const CarStructure = ({
     modelsByBrand: {},
   },
 }) => {
+  const [initialValues] = useState(() => ({
+    ...data,
+    fabricado: factoryYear(data.fabricado),
+    ...Object.fromEntries(
+      registrationFields.map((field) => [
+        field,
+        String(data[field] ?? '').toUpperCase(),
+      ])
+    ),
+  }));
   const [activeGroup, setActiveGroup] = useState('identification');
   const [notAvailable, setNotAvailable] = useState({
-    motor: data.num_motor === 'N/T',
-    chasis: data.num_chasis === 'N/T',
-    vin: data.num_vin === 'N/T',
+    motor: initialValues.num_motor === 'N/T',
+    chasis: initialValues.num_chasis === 'N/T',
+    vin: initialValues.num_vin === 'N/T',
   });
 
   const toggleNumber = (key, field, checked, setFieldValue) => {
@@ -146,11 +160,7 @@ const CarStructure = ({
 
   return (
     <Formik
-      enableReinitialize
-      initialValues={{
-        ...data,
-        fabricado: factoryYear(data.fabricado),
-      }}
+      initialValues={initialValues}
       onSubmit={submitAction}
       validationSchema={Yup.object().shape(CarValidationSchema)}
     >
@@ -165,9 +175,14 @@ const CarStructure = ({
         setFieldValue,
       }) => (
         <form onSubmit={handleSubmit} noValidate>
+          <CarSaleDraftFields
+            onChange={onDraftChange}
+            field={draftField}
+            hasEdits={hasEdits}
+          />
           <FormHeading
             title={title}
-            description="Copie las características registrales del vehículo para evitar errores en el contrato."
+            description="Use la tarjeta de circulación y complete las secciones marcadas «Por completar»."
             eyebrow="Datos del vehículo"
             summary={carSummary(values)}
           />
@@ -372,28 +387,14 @@ const CarStructure = ({
             complete={fieldsAreComplete(
               values,
               isHeavyTruck(values.clase)
-                ? [
-                    'ejes',
-                    'tara',
-                    'tipo_capacidad',
-                    'cap_carga',
-                    'cap_maxima',
-                    'traccion',
-                  ]
+                ? ['tara', 'tipo_capacidad', 'cap_carga', 'cap_maxima']
                 : ['capacidad', 'unidad_capacidad']
             )}
             errorCount={countFieldErrors(
               errors,
               isHeavyTruck(values.clase)
-                ? [
-                    'ejes',
-                    'tara',
-                    'tipo_capacidad',
-                    'cap_carga',
-                    'cap_maxima',
-                    'traccion',
-                  ]
-                : ['capacidad', 'unidad_capacidad', 'traccion'],
+                ? ['ejes', 'tara', 'tipo_capacidad', 'cap_carga', 'cap_maxima']
+                : ['capacidad', 'unidad_capacidad'],
               touched,
               submitCount > 0
             )}
@@ -443,7 +444,7 @@ const CarStructure = ({
               {isHeavyTruck(values.clase) && (
                 <>
                   {[
-                    ['ejes', 'Ejes', 'number'],
+                    ['ejes', 'Número de ejes (opcional)', 'text'],
                     ['tara', 'Tara', 'number'],
                     ['tipo_capacidad', 'Tipo de capacidad', 'text'],
                     ['cap_carga', 'Capacidad de carga', 'number'],
@@ -459,9 +460,20 @@ const CarStructure = ({
                       <TextField
                         {...fieldProps(field, values, touched, errors)}
                         slotProps={{
-                          htmlInput: type === 'number' ? { min: 0 } : undefined,
+                          htmlInput:
+                            field === 'ejes'
+                              ? { inputMode: 'numeric' }
+                              : type === 'number'
+                                ? { min: 0 }
+                                : undefined,
                         }}
                         label={label}
+                        helperText={
+                          (touched[field] && errors[field]) ||
+                          (field === 'ejes'
+                            ? 'Cantidad de ejes. Ej. 2.'
+                            : undefined)
+                        }
                         onBlur={handleBlur}
                         onChange={handleChange}
                         type={type}
@@ -470,28 +482,32 @@ const CarStructure = ({
                   ))}
                 </>
               )}
-              <Grid
-                size={{
-                  xs: 12,
-                  sm: 6,
-                }}
-              >
-                <TextField
-                  {...fieldProps('traccion', values, touched, errors)}
-                  helperText={
-                    touched.traccion && errors.traccion
-                      ? errors.traccion
-                      : isHeavyTruck(values.clase)
-                        ? 'Obligatorio para camión pesado.'
-                        : 'Opcional. Complételo únicamente si aparece en la tarjeta de circulación.'
-                  }
-                  label="Tracción"
-                  onBlur={handleBlur}
-                  onChange={handleChange}
-                  placeholder="Ej. 4x2 o 4x4"
-                />
-              </Grid>
             </Grid>
+          </ProgressiveFieldGroup>
+          <ProgressiveFieldGroup
+            id="traction"
+            title="Tracción"
+            description="Dato opcional de la tarjeta de circulación. Ej. 4x2, 4x4 o 6x4."
+            expanded={activeGroup === 'traction'}
+            onSelect={setActiveGroup}
+            complete={Boolean(values.traccion)}
+            errorCount={countFieldErrors(
+              errors,
+              ['traccion'],
+              touched,
+              submitCount > 0
+            )}
+            optional
+          >
+            <TextField
+              {...fieldProps('traccion', values, touched, errors)}
+              label="Tracción (opcional)"
+              onBlur={handleBlur}
+              onChange={(event) =>
+                setFieldValue('traccion', event.target.value.toLowerCase())
+              }
+              placeholder="4x2"
+            />
           </ProgressiveFieldGroup>
           <ProgressiveFieldGroup
             id="registration"
@@ -527,7 +543,9 @@ const CarStructure = ({
                         disabled={notAvailable[key]}
                         label={label}
                         onBlur={handleBlur}
-                        onChange={handleChange}
+                        onChange={(event) =>
+                          setFieldValue(field, event.target.value.toUpperCase())
+                        }
                       />
                     </Grid>
                     <Grid
@@ -558,6 +576,12 @@ const CarStructure = ({
               ))}
             </Grid>
           </ProgressiveFieldGroup>
+          {submitCount > 0 && Object.keys(errors).length > 0 && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              Abra las secciones marcadas «Revisar» y corrija los campos
+              indicados para continuar.
+            </Alert>
+          )}
           <FormActions buttons={buttons} />
         </form>
       )}

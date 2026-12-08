@@ -51,6 +51,7 @@ const identityIsComplete = (values) =>
 
 const AgentStructure = ({
   agent,
+  roleLabel = 'persona',
   buttons,
   submitAction,
   allowedRoles = ['Notario', 'Abogado', 'Asistente', 'Escriba', 'Otro'],
@@ -76,7 +77,13 @@ const AgentStructure = ({
       }) => (
         <form onSubmit={handleSubmit} noValidate>
           <FormHeading
-            title={agent ? 'Editar persona' : 'Nueva persona'}
+            title={
+              agent
+                ? `Editar ${roleLabel}`
+                : roleLabel === 'notario'
+                  ? 'Registrar notario'
+                  : 'Nueva persona'
+            }
             description="Registre profesionales y colaboradores que participan en la preparación o autorización de documentos."
             eyebrow="Profesional o colaborador"
             summary={agentSummary(values)}

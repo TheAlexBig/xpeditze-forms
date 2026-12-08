@@ -95,6 +95,7 @@ export default function Marriage({
   const {
     activeStep,
     lastStep,
+    returnToReview,
     setActiveStep,
     next,
     back,
@@ -242,6 +243,7 @@ export default function Marriage({
             remove: agents.remove,
           }}
           click={next}
+          nextLabel={returnToReview ? 'Volver a la revisión' : 'Continuar'}
         />
       )}
       {activeStep === 1 && (
@@ -257,6 +259,7 @@ export default function Marriage({
           onValidate={() => validateStep(1)}
           onBack={back}
           onNext={next}
+          review={returnToReview}
         />
       )}
       {activeStep === 2 && (
@@ -272,6 +275,7 @@ export default function Marriage({
           onValidate={() => validateStep(2)}
           onBack={back}
           onNext={next}
+          review={returnToReview}
         />
       )}
       {activeStep === 3 && (
@@ -288,6 +292,7 @@ export default function Marriage({
           onValidate={() => validateStep(3)}
           onBack={back}
           onNext={next}
+          review={returnToReview}
         />
       )}
       {activeStep === 4 && (
@@ -300,6 +305,7 @@ export default function Marriage({
           onValidate={() => validateStep(4)}
           onBack={back}
           onNext={next}
+          review={returnToReview}
         />
       )}
       {activeStep === 5 && (

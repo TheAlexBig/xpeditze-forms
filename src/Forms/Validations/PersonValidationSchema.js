@@ -1,4 +1,5 @@
 import * as Yup from 'yup';
+import { carSaleDateSchema } from './CarSaleDateSchema';
 
 export const PersonValidationSchema = {
   nombre: Yup.string()
@@ -16,10 +17,7 @@ export const PersonValidationSchema = {
   departamento: Yup.string().required('Campo requerido'),
   municipio: Yup.string().required('Campo requerido'),
   domicilio: Yup.string().required('Campo requerido'),
-  fecha_nacimiento: Yup.date()
-    .required('Campo requerido')
-    .max('2030-12-31', 'Debe ser una fecha válida')
-    .min('1900-01-01', 'Debe ser una fecha válida'),
+  fecha_nacimiento: carSaleDateSchema,
   documento: Yup.string()
     .required('Campo requerido')
     .matches(/^\d{8}-\d$/, 'Ingrese un DUI con formato 00000000-0'),

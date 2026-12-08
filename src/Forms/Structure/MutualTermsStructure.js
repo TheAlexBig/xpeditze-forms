@@ -18,6 +18,7 @@ import {
   FormHeading,
   ProgressiveFieldGroup,
 } from './FormScaffold';
+import { workflowButtons } from '../FormButtons';
 import { calculateMutualPreview } from '../MutualFinancialPreview';
 import MutualPaymentPlanSummary from './MutualPaymentPlanSummary';
 import MutualCustomScheduleFields from './MutualCustomScheduleFields';
@@ -155,7 +156,12 @@ const field = (name, values, touched, errors) => ({
   helperText: touched[name] && errors[name],
 });
 
-export default function MutualTermsStructure({ data, onSubmit, onBack }) {
+export default function MutualTermsStructure({
+  data,
+  onSubmit,
+  onBack,
+  goesToReview,
+}) {
   const [activeGroup, setActiveGroup] = useState('capital');
   return (
     <Formik
@@ -972,19 +978,10 @@ export default function MutualTermsStructure({ data, onSubmit, onBack }) {
               </Grid>
             </ProgressiveFieldGroup>
             <FormActions
-              buttons={[
-                {
-                  text: 'Atrás',
-                  type: 'button',
-                  variant: 'outlined',
-                  action: onBack,
-                },
-                {
-                  text: 'Guardar y revisar',
-                  type: 'submit',
-                  variant: 'contained',
-                },
-              ]}
+              buttons={workflowButtons(
+                onBack,
+                goesToReview(values.guaranteeType)
+              )}
             />
           </form>
         );

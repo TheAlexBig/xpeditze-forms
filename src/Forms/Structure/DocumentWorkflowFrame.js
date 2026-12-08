@@ -17,6 +17,7 @@ import ReturnDialog from '../Dialogs/ReturnDialog';
 export default function DocumentWorkflowFrame({
   title,
   draftLabel,
+  keepsDraftOnExit = false,
   steps,
   activeStep,
   lastStep,
@@ -70,7 +71,19 @@ export default function DocumentWorkflowFrame({
           >
             <Box>
               <Breadcrumbs sx={{ mb: 0.75 }} separator="/">
-                <Link color="inherit" href="/" underline="hover">
+                <Link
+                  color="inherit"
+                  href="/"
+                  underline="hover"
+                  onClick={
+                    keepsDraftOnExit
+                      ? (event) => {
+                          event.preventDefault();
+                          setExitOpen(true);
+                        }
+                      : undefined
+                  }
+                >
                   Documentos
                 </Link>
                 <Typography color="text.secondary" variant="body2">
@@ -94,6 +107,7 @@ export default function DocumentWorkflowFrame({
           </Stack>
           <ReturnDialog
             open={exitOpen}
+            keepsDraft={keepsDraftOnExit}
             handleClose={() => setExitOpen(false)}
           />
           {notice}
@@ -180,6 +194,17 @@ export default function DocumentWorkflowFrame({
                         onClick={() => onSelect(index)}
                       >
                         {label}
+                        {keepsDraftOnExit &&
+                          index >= lastStep &&
+                          index !== activeStep && (
+                            <Typography
+                              component="span"
+                              display="block"
+                              variant="caption"
+                            >
+                              Por completar
+                            </Typography>
+                          )}
                       </StepButton>
                     </Step>
                   ))}
@@ -191,7 +216,7 @@ export default function DocumentWorkflowFrame({
                 >
                   {activeStep === reviewStep
                     ? 'Revisión final'
-                    : 'Paso actual: ' + steps[activeStep]}
+                    : `Paso ${activeStep + 1} de ${steps.length} · ${steps[activeStep]}`}
                 </Typography>
               </Box>
             </Grid>

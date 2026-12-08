@@ -1,5 +1,12 @@
 import * as Yup from 'yup';
 
+const registrationNumber = Yup.string()
+  .required('Campo requerido')
+  .matches(
+    /^(?:[A-Z0-9]+|N\/T)$/,
+    'Use letras sin acentos y números, o marque «No consta».'
+  );
+
 export const CarValidationSchema = {
   placa: Yup.string()
     .required('Campo requerido')
@@ -72,7 +79,11 @@ export const CarValidationSchema = {
     ),
   ejes: Yup.string().when('clase', {
     is: (value) => value?.toLocaleLowerCase() === 'camión pesado',
-    then: (schema) => schema.required('Campo requerido'),
+    then: (schema) =>
+      schema.matches(/^[1-9][0-9]*$/, {
+        excludeEmptyString: true,
+        message: 'Ingrese un número entero de ejes, por ejemplo 2.',
+      }),
   }),
   tara: Yup.string().when('clase', {
     is: (value) => value?.toLocaleLowerCase() === 'camión pesado',
@@ -90,26 +101,11 @@ export const CarValidationSchema = {
     is: (value) => value?.toLocaleLowerCase() === 'camión pesado',
     then: (schema) => schema.required('Campo requerido'),
   }),
-  traccion: Yup.string().when('clase', {
-    is: (value) => value?.toLocaleLowerCase() === 'camión pesado',
-    then: (schema) => schema.required('Campo requerido'),
+  traccion: Yup.string().matches(/^[1-9][0-9]*x[1-9][0-9]*$/i, {
+    excludeEmptyString: true,
+    message: 'Ingrese la tracción en formato 4x2, 4x4 o 6x4.',
   }),
-  num_motor: Yup.string()
-    .required('Campo requerido')
-    .matches(
-      /^[A-Z0-9]+$|N\/T\b/,
-      'Solo se admiten numeros y letras mayusculas'
-    ),
-  num_chasis: Yup.string()
-    .required('Campo requerido')
-    .matches(
-      /^[A-Z0-9]+$|N\/T\b/,
-      'Solo se admiten numeros y letras mayusculas'
-    ),
-  num_vin: Yup.string()
-    .required('Campo requerido')
-    .matches(
-      /^[A-Z0-9]+$|N\/T\b/,
-      'Solo se admiten numeros y letras mayusculas'
-    ),
+  num_motor: registrationNumber,
+  num_chasis: registrationNumber,
+  num_vin: registrationNumber,
 };

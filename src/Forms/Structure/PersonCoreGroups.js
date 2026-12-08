@@ -46,6 +46,43 @@ const complete = (values, fields) =>
     return value !== undefined && value !== null && String(value).trim() !== '';
   });
 
+export function SavedPersonSearch({ people, onLoad }) {
+  return (
+    <Autocomplete
+      options={people}
+      noOptionsText="No se encontraron personas"
+      getOptionLabel={personLabel}
+      isOptionEqualToValue={(option, value) =>
+        normalizeDui(option.documento) === normalizeDui(value.documento)
+      }
+      onChange={(_, person) => {
+        if (person) onLoad(person);
+      }}
+      renderOption={(props, person) => (
+        <Box component="li" {...props} key={normalizeDui(person.documento)}>
+          <Box sx={{ minWidth: 0 }}>
+            <Typography fontWeight={650} variant="body2">
+              {[person.nombre, person.apellido].filter(Boolean).join(' ')}
+            </Typography>
+            <Typography color="text.secondary" variant="caption">
+              {person.documento} / {person.oficio}
+            </Typography>
+          </Box>
+        </Box>
+      )}
+      renderInput={(params) => (
+        <TextField
+          {...params}
+          fullWidth
+          label="Buscar persona guardada"
+          helperText="Busque por nombre, DUI u oficio, o complete los datos debajo."
+          size="small"
+        />
+      )}
+    />
+  );
+}
+
 export default function PersonCoreGroups({
   values,
   people = [],
@@ -57,6 +94,7 @@ export default function PersonCoreGroups({
   onLoadPerson,
   getError = () => '',
   allowAlternativeIdentity = false,
+  preserveIncompleteDate = false,
 }) {
   const identityType = allowAlternativeIdentity
     ? values.identityType
@@ -86,52 +124,15 @@ export default function PersonCoreGroups({
   return (
     <>
       {people.length > 0 && (
-        <ProgressiveFieldGroup
-          id="saved"
-          title="Persona guardada"
-          description="Busque por nombre, DUI u oficio para reutilizar datos anteriores."
-          accent="#17695d"
-          expanded={activeGroup === 'saved'}
-          onSelect={onSelectGroup}
-          optional
-        >
-          <Autocomplete
-            options={people}
-            getOptionLabel={personLabel}
-            isOptionEqualToValue={(option, value) =>
-              normalizeDui(option.documento) === normalizeDui(value.documento)
-            }
-            onChange={(event, person) => {
-              if (person) {
-                onLoadPerson(person);
-                onSelectGroup('identity');
-              }
+        <Box sx={{ mb: 2 }}>
+          <SavedPersonSearch
+            people={people}
+            onLoad={(person) => {
+              onLoadPerson(person);
+              onSelectGroup('identity');
             }}
-            renderOption={(props, person) => (
-              <Box
-                component="li"
-                {...props}
-                key={normalizeDui(person.documento)}
-              >
-                <Box sx={{ minWidth: 0 }}>
-                  <Typography fontWeight={650} variant="body2">
-                    {[person.nombre, person.apellido].filter(Boolean).join(' ')}
-                  </Typography>
-                  <Typography color="text.secondary" variant="caption">
-                    {person.documento} / {person.oficio}
-                  </Typography>
-                </Box>
-              </Box>
-            )}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                fullWidth
-                label="Buscar persona guardada"
-              />
-            )}
           />
-        </ProgressiveFieldGroup>
+        </Box>
       )}
 
       <ProgressiveFieldGroup
@@ -166,6 +167,7 @@ export default function PersonCoreGroups({
             <DateField
               {...fieldProps('fecha_nacimiento')}
               label="Fecha de nacimiento"
+              preserveIncomplete={preserveIncompleteDate}
               onBlur={onBlur}
               onChange={(event) =>
                 onChange('fecha_nacimiento', event.target.value)

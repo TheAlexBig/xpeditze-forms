@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { buttonDefault } from '../FormButtons';
+import { workflowButtons } from '../FormButtons';
 import DetailStructure from '../Structure/DetailStructure';
 
 const DetailSection = ({
@@ -11,31 +11,21 @@ const DetailSection = ({
   click = () => {},
   back = () => {},
   title = '',
+  review = true,
 }) => {
   const saveAndContinue = (submittedValues) => {
     detailProps.save(submittedValues);
     click();
   };
 
-  const formButtons = [
-    {
-      ...buttonDefault,
-      variant: 'outlined',
-      type: 'button',
-      text: 'Atrás',
-      action: back,
-    },
-    {
-      ...buttonDefault,
-      text: 'Revisar documento',
-    },
-  ];
-
   return (
     <DetailStructure
       data={detailProps.data}
+      onDraftChange={detailProps.onDraftChange}
+      hasEdits={detailProps.hasEdits}
+      draftField={detailProps.draftField}
       title={title}
-      buttons={formButtons}
+      buttons={workflowButtons(back, review)}
       submitAction={saveAndContinue}
     />
   );

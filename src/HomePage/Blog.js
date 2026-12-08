@@ -103,22 +103,6 @@ export default function Blog({ historyProps, lastBackupAt, loadDraft }) {
         }}
       >
         <Container maxWidth="lg">
-          <Box id="documentos" sx={{ mb: 3, scrollMarginTop: 96 }}>
-            <Typography
-              color="primary.main"
-              fontWeight={700}
-              variant="overline"
-            >
-              Espacio de trabajo
-            </Typography>
-            <Typography component="h1" variant="h4">
-              ¿Qué necesita hacer?
-            </Typography>
-            <Typography color="text.secondary" sx={{ mt: 0.75 }}>
-              Cree un documento nuevo o continúe con información guardada.
-            </Typography>
-          </Box>
-
           {historyProps.error && (
             <Alert severity="error" sx={{ mb: 2 }}>
               {historyProps.error}
@@ -163,7 +147,7 @@ export default function Blog({ historyProps, lastBackupAt, loadDraft }) {
                   p: { xs: 2, md: 3 },
                 }}
               >
-                <Typography component="h2" variant="h6" sx={{ mb: 0.5 }}>
+                <Typography component="h1" variant="h6" sx={{ mb: 0.5 }}>
                   Crear documento
                 </Typography>
                 <Typography

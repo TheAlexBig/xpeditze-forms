@@ -25,6 +25,7 @@ export default function DateField({
   slotProps = {},
   error,
   helperText,
+  preserveIncomplete = false,
   ...textFieldProps
 }) {
   const [displayValue, setDisplayValue] = useState(() => formatDate(value));
@@ -54,7 +55,7 @@ export default function DateField({
         ? 'Ingrese una fecha válida en formato dd/mm/yyyy.'
         : ''
     );
-    emit(nextValue);
+    emit(nextValue || (preserveIncomplete ? nextDisplayValue : ''));
   };
 
   const updateFromPicker = (event) => {
@@ -69,7 +70,13 @@ export default function DateField({
       <TextField
         {...textFieldProps}
         error={Boolean(error || displayError)}
-        helperText={displayError || helperText}
+        helperText={
+          displayError ||
+          helperText ||
+          (preserveIncomplete
+            ? 'Día, mes y año de cuatro dígitos. Ej. 05/09/1985.'
+            : undefined)
+        }
         name={name}
         onBlur={onBlur}
         onChange={updateText}
@@ -126,7 +133,7 @@ export default function DateField({
         }}
         tabIndex={-1}
         type="date"
-        value={value || ''}
+        value={parseDisplayDate(formatDate(value)) || ''}
       />
     </Box>
   );

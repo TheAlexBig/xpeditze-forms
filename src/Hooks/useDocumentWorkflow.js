@@ -7,11 +7,12 @@ export default function useDocumentWorkflow({
   reviewStep,
   initialStep = 0,
   initialLastStep = 0,
+  initialReturnToReview = false,
   generating = false,
 }) {
   const [activeStep, setActiveStep] = useState(initialStep);
   const [lastStep, setLastStep] = useState(initialLastStep);
-  const [returnToReview, setReturnToReview] = useState(false);
+  const [returnToReview, setReturnToReview] = useState(initialReturnToReview);
 
   const goTo = (step, { unlock = false, scroll = true } = {}) => {
     if (unlock) setLastStep((current) => Math.max(current, step));
@@ -23,7 +24,8 @@ export default function useDocumentWorkflow({
     setReturnToReview(false);
     goTo(target, { unlock: true });
   };
-  const back = () => goTo(Math.max(0, activeStep - 1), { scroll: false });
+  const back = ({ scroll = false } = {}) =>
+    goTo(Math.max(0, activeStep - 1), { scroll });
   const selectStep = (step) => {
     if (!generating && step <= lastStep) goTo(step);
   };

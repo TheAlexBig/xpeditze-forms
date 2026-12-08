@@ -12,6 +12,7 @@ import { DataTerritorialDivision } from '../../Data/DataTerritorialDivision';
 import GetAge from '../../Functions/GetAge';
 import { currentTimeValue, todayValue } from '../../Functions/DateTimeValues';
 import { emptyMarriageWitness } from '../MarriageState';
+import { workflowButtons } from '../FormButtons';
 import { formatDui } from '../PersonMemory';
 import {
   FormActions,
@@ -19,12 +20,10 @@ import {
   ProgressiveFieldGroup,
 } from './FormScaffold';
 import DateField from './DateField';
-import PersonCoreGroups, { DUI_IDENTITY_TYPE } from './PersonCoreGroups';
-
-const actions = (back) => [
-  { type: 'button', text: 'Atrás', variant: 'outlined', action: back },
-  { type: 'submit', text: 'Guardar y continuar', variant: 'contained' },
-];
+import PersonCoreGroups, {
+  DUI_IDENTITY_TYPE,
+  SavedPersonSearch,
+} from './PersonCoreGroups';
 
 const update = (setValues, name) => (event) => {
   const value =
@@ -110,15 +109,6 @@ const PersonFields = ({
   errorPrefix,
   section = 'all',
 }) => {
-  const load = (event) => {
-    const person = people.find((item) => item.id === event.target.value);
-    if (person)
-      setValues((current) => ({
-        ...current,
-        ...person,
-        edad: GetAge(person.fecha_nacimiento),
-      }));
-  };
   const municipalities = Object.keys(
     DataTerritorialDivision[values.departamento] || {}
   );
@@ -136,23 +126,16 @@ const PersonFields = ({
         <>
           {people.length > 0 && (
             <Grid size={12}>
-              <TextField
-                fullWidth
-                label="Cargar persona guardada"
-                onChange={load}
-                select
-                size="small"
-                value=""
-              >
-                {people.map((person) => (
-                  <MenuItem
-                    key={person.id || person.documento}
-                    value={person.id}
-                  >
-                    {person.nombre} {person.apellido} — {person.documento}
-                  </MenuItem>
-                ))}
-              </TextField>
+              <SavedPersonSearch
+                people={people}
+                onLoad={(person) =>
+                  setValues((current) => ({
+                    ...current,
+                    ...person,
+                    edad: GetAge(person.fecha_nacimiento),
+                  }))
+                }
+              />
             </Grid>
           )}
           {[
@@ -701,10 +684,9 @@ export function MarriagePartyStructure({
   onValidate,
   onBack,
   onNext,
+  review = false,
 }) {
-  const [activeGroup, setActiveGroup] = useState(
-    people.length > 0 ? 'saved' : 'identity'
-  );
+  const [activeGroup, setActiveGroup] = useState('identity');
   const submit = async (event) => {
     event.preventDefault();
     if (!onValidate()) return;
@@ -1006,7 +988,7 @@ export function MarriagePartyStructure({
           ))}
         </Stack>
       </ProgressiveFieldGroup>
-      <FormActions buttons={actions(onBack)} />
+      <FormActions buttons={workflowButtons(onBack, review)} />
     </form>
   );
 }
@@ -1022,6 +1004,7 @@ export function MarriageDecisionsStructure({
   onValidate,
   onBack,
   onNext,
+  review = false,
 }) {
   const [activeGroup, setActiveGroup] = useState('regime');
   const addChild = () =>
@@ -1283,7 +1266,7 @@ export function MarriageDecisionsStructure({
           </Grid>
         </ProgressiveFieldGroup>
       )}
-      <FormActions buttons={actions(onBack)} />
+      <FormActions buttons={workflowButtons(onBack, review)} />
     </form>
   );
 }
@@ -1297,6 +1280,7 @@ export function MarriageWitnessesStructure({
   onValidate,
   onBack,
   onNext,
+  review = false,
 }) {
   const [activeGroup, setActiveGroup] = useState('witness-0');
   const setWitness = (index) => (change) =>
@@ -1417,7 +1401,7 @@ export function MarriageWitnessesStructure({
       >
         Agregar otro testigo
       </Button>
-      <FormActions buttons={actions(onBack)} />
+      <FormActions buttons={workflowButtons(onBack, review)} />
     </form>
   );
 }
@@ -1753,7 +1737,7 @@ export function MarriageCelebrationStructure({
           </Grid>
         </Grid>
       </ProgressiveFieldGroup>
-      <FormActions buttons={actions(onBack)} />
+      <FormActions buttons={workflowButtons(onBack, true)} />
     </form>
   );
 }

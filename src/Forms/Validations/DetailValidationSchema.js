@@ -1,4 +1,5 @@
 import * as Yup from 'yup';
+import { carSaleDateSchema } from './CarSaleDateSchema';
 
 export const DetailValidationSchema = {
   precio: Yup.number()
@@ -7,10 +8,18 @@ export const DetailValidationSchema = {
   departamento: Yup.string().required('Campo requerido'),
   municipio: Yup.string().required('Campo requerido'),
   domicilio: Yup.string().required('Campo requerido'),
-  fecha_firma: Yup.date()
+  fecha_firma: carSaleDateSchema,
+  hora_firma: Yup.string()
     .required('Campo requerido')
-    .max('2030-12-31', 'Debe ser una fecha válida')
-    .min('1900-01-01', 'Debe ser una fecha válida'),
-  hora_firma: Yup.string().required('Campo requerido'),
+    .matches(
+      /^([01]\d|2[0-3]):[0-5]\d$/,
+      'Ingrese la hora como HH:MM, de 00:00 a 23:59'
+    ),
+  identifica_vendedor: Yup.string()
+    .oneOf(['Sí', 'No'], 'Seleccione Sí o No')
+    .required('Seleccione Sí o No'),
+  identifica_comprador: Yup.string()
+    .oneOf(['Sí', 'No'], 'Seleccione Sí o No')
+    .required('Seleccione Sí o No'),
   calidad_de: Yup.string().required('Campo requerido'),
 };

@@ -1,9 +1,11 @@
+import CarSaleDraftFields from './CarSaleDraftFields';
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Autocomplete from '@mui/material/Autocomplete';
 import Grid from '@mui/material/Grid';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormControl from '@mui/material/FormControl';
+import FormHelperText from '@mui/material/FormHelperText';
 import FormLabel from '@mui/material/FormLabel';
 import MenuItem from '@mui/material/MenuItem';
 import Radio from '@mui/material/Radio';
@@ -93,23 +95,26 @@ const PersonStructure = ({
   title,
   buttons,
   submitAction,
+  onDraftChange,
+  hasEdits,
+  draftField,
   error = '',
   people = [],
   occupations = [],
   excludedDui = '',
 }) => {
-  const [activeGroup, setActiveGroup] = useState(
-    people.length > 0 ? 'saved' : 'identity'
-  );
+  const [initialValues] = useState(data);
+  const [activeGroup, setActiveGroup] = useState('identity');
 
   return (
     <Formik
-      enableReinitialize
-      initialValues={data}
+      initialValues={initialValues}
       onSubmit={submitAction}
       validationSchema={Yup.object().shape({
         ...PersonValidationSchema,
-        actua_por_sociedad: Yup.boolean(),
+        actua_por_sociedad: Yup.boolean().required(
+          'Elija en qué calidad firma esta persona'
+        ),
         sociedad_nombre: Yup.string().when('actua_por_sociedad', {
           is: true,
           then: (schema) => schema.required('Campo requerido'),
@@ -171,9 +176,14 @@ const PersonStructure = ({
         setValues,
       }) => (
         <form onSubmit={handleSubmit} noValidate>
+          <CarSaleDraftFields
+            onChange={onDraftChange}
+            field={draftField}
+            hasEdits={hasEdits}
+          />
           <FormHeading
             title={title}
-            description="Ingrese la información tal como aparece en los documentos de identidad."
+            description="Complete las secciones marcadas «Por completar» para guardar y pasar al siguiente paso."
             eyebrow="Datos personales"
             summary={personSummary(values)}
           />
@@ -192,36 +202,43 @@ const PersonStructure = ({
             onBlur={handleBlur}
             onLoadPerson={(person) =>
               setValues({
-                ...data,
+                ...values,
                 ...person,
                 documento: formatDui(person.documento),
               })
             }
+            preserveIncompleteDate
             getError={(field) =>
               (submitCount > 0 || touched[field]) && errors[field]
             }
           />
           <ProgressiveFieldGroup
             id="representation"
-            title="Representación de sociedad"
-            description="Active esta opción cuando la persona comparece en nombre de una sociedad."
-            accent="#52766e"
+            title="Calidad en que firma"
+            description="Indique si firma en carácter propio o en representación de una sociedad."
+            accent="#17695d"
             complete={
-              !values.actua_por_sociedad ||
-              fieldsAreComplete(values, companyFields)
+              values.actua_por_sociedad === false ||
+              (values.actua_por_sociedad === true &&
+                fieldsAreComplete(values, companyFields))
             }
             errorCount={countFieldErrors(
               errors,
-              companyFields,
+              ['actua_por_sociedad', ...companyFields],
               touched,
               submitCount > 0
             )}
             expanded={activeGroup === 'representation'}
             onSelect={setActiveGroup}
           >
-            <FormControl component="fieldset">
+            <FormControl
+              component="fieldset"
+              error={Boolean(
+                touched.actua_por_sociedad && errors.actua_por_sociedad
+              )}
+            >
               <FormLabel component="legend">
-                ¿Esta persona firma en nombre de una sociedad?
+                ¿En qué calidad firma esta persona?
               </FormLabel>
               <RadioGroup
                 name="actua_por_sociedad"
@@ -231,20 +248,28 @@ const PersonStructure = ({
                     event.target.value === 'si'
                   );
                 }}
-                row
-                value={values.actua_por_sociedad ? 'si' : 'no'}
+                value={
+                  values.actua_por_sociedad === true
+                    ? 'si'
+                    : values.actua_por_sociedad === false
+                      ? 'no'
+                      : ''
+                }
               >
                 <FormControlLabel
                   control={<Radio />}
-                  label="No, firma en nombre propio"
+                  label="En carácter propio (persona natural)"
                   value="no"
                 />
                 <FormControlLabel
                   control={<Radio />}
-                  label="Sí, representa una sociedad"
+                  label="En representación de una sociedad (representante legal o apoderado)"
                   value="si"
                 />
               </RadioGroup>
+              {touched.actua_por_sociedad && errors.actua_por_sociedad && (
+                <FormHelperText>{errors.actua_por_sociedad}</FormHelperText>
+              )}
             </FormControl>
             {values.actua_por_sociedad && (
               <Grid container spacing={2} sx={{ mt: 0.5 }}>
@@ -538,6 +563,12 @@ const PersonStructure = ({
               </Grid>
             )}
           </ProgressiveFieldGroup>
+          {submitCount > 0 && Object.keys(errors).length > 0 && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              Abra las secciones marcadas «Revisar» y corrija los campos
+              indicados para continuar.
+            </Alert>
+          )}
           <FormActions buttons={buttons} />
         </form>
       )}

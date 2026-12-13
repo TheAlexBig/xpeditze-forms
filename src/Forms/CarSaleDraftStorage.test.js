@@ -19,18 +19,42 @@ const memoryStorage = () => {
 describe('car sale draft storage', () => {
   it('writes, reads and clears a draft', () => {
     const storage = memoryStorage();
+    const edits = {
+      vendorStates: { nombre: 'Rosa', fecha_nacimiento: '12/01/19' },
+    };
+    const progress = { activeStep: 1, lastStep: 1, returnToReview: false };
     writeCarSaleDraft(
       storage,
       { carStates: { placa: 'P123' } },
-      '2026-08-24T03:00:00Z'
+      '2026-08-24T03:00:00Z',
+      edits,
+      progress
     );
     expect(readCarSaleDraft(storage)).toEqual({
-      schemaVersion: 4,
+      schemaVersion: 5,
+      edits,
+      progress,
       state: { carStates: { placa: 'P123' } },
       savedAt: '2026-08-24T03:00:00Z',
     });
     clearCarSaleDraft(storage);
     expect(storage.values.has(CAR_SALE_AUTOSAVE_KEY)).toBe(false);
+  });
+
+  it('recovers a v4 draft and removes it after the next v5 save', () => {
+    const storage = memoryStorage();
+    const oldKey = 'xpeditze.car-sale-draft.v4';
+    const olderDraft = {
+      schemaVersion: 4,
+      state: { carStates: { placa: 'P123' } },
+      savedAt: '2026-08-24T03:00:00Z',
+    };
+    storage.setItem(oldKey, JSON.stringify(olderDraft));
+
+    expect(readCarSaleDraft(storage)).toEqual(olderDraft);
+    writeCarSaleDraft(storage, olderDraft.state, olderDraft.savedAt);
+    expect(storage.values.has(oldKey)).toBe(false);
+    expect(readCarSaleDraft(storage).state).toEqual(olderDraft.state);
   });
 
   it('discards malformed saved data', () => {

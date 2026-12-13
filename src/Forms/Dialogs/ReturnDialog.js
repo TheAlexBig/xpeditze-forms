@@ -10,7 +10,7 @@ import Button from '@mui/material/Button';
 
 import useClasses from '../../Utils/UseClasses';
 
-const ReturnDialog = ({ open, handleClose }) => {
+const ReturnDialog = ({ open, handleClose, keepsDraft = false }) => {
   const styles = () => ({
     dialog: {
       padding: '4px',
@@ -20,21 +20,32 @@ const ReturnDialog = ({ open, handleClose }) => {
 
   return (
     <Dialog className={classes.dialog} open={open} onClose={handleClose}>
-      <DialogTitle>Ventana de confirmación</DialogTitle>
+      <DialogTitle>
+        {keepsDraft ? '¿Salir de la compraventa?' : 'Ventana de confirmación'}
+      </DialogTitle>
       <DialogContent>
-        <DialogContentText>
-          <Typography>
-            {' '}
-            Al regresar al inicio perderás todos los datos que hayas ingresado.
-          </Typography>
-          <Typography>¿Estás seguro de que quieres regresar?</Typography>
-        </DialogContentText>
+        {keepsDraft ? (
+          <DialogContentText>
+            Podrá continuar este borrador al volver a Compraventa.
+          </DialogContentText>
+        ) : (
+          <DialogContentText component="div">
+            <Typography>
+              {' '}
+              Al regresar al inicio perderás todos los datos que hayas
+              ingresado.
+            </Typography>
+            <Typography>¿Estás seguro de que quieres regresar?</Typography>
+          </DialogContentText>
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={handleClose} color="secondary">
-          Cancelar
+          {keepsDraft ? 'Seguir editando' : 'Cancelar'}
         </Button>
-        <Button href="/">Aceptar</Button>
+        <Button href="/">
+          {keepsDraft ? 'Salir y conservar borrador' : 'Aceptar'}
+        </Button>
       </DialogActions>
     </Dialog>
   );

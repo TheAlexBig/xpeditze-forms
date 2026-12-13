@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import Alert from '@mui/material/Alert';
+import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
 import Grid from '@mui/material/Grid';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -32,22 +32,25 @@ const AgentSection = ({
   },
   click = () => {},
   title = '',
+  nextLabel = 'Continuar',
 }) => {
   const [adding, setAdding] = useState(false);
+  const [savedNotice, setSavedNotice] = useState('');
   const [editing, setEditing] = useState(null);
   const notaries = agentProps.data.filter(isNotary);
-
-  const selectAgent = (agent) => {
-    agentProps.save(agent);
-    click();
-  };
 
   const saveAgent = async (values) => {
     const saved = editing
       ? await agentProps.update({ ...values, id: editing.id })
       : await agentProps.create(values);
     if (saved) {
+      setSavedNotice(
+        editing
+          ? 'Se guardaron los cambios del notario.'
+          : 'Notario registrado. Ahora puede seleccionarlo para autorizar el documento.'
+      );
       setAdding(false);
+      window.scrollTo(0, 0);
       setEditing(null);
     }
   };
@@ -61,6 +64,7 @@ const AgentSection = ({
           </Alert>
         )}
         <AgentStructure
+          roleLabel="notario"
           allowedRoles={['Notario']}
           agent={editing}
           submitAction={saveAgent}
@@ -79,7 +83,7 @@ const AgentSection = ({
               color: 'primary',
               variant: 'contained',
               type: 'submit',
-              text: editing ? 'Guardar cambios' : 'Guardar persona',
+              text: editing ? 'Guardar cambios' : 'Guardar notario',
             },
           ]}
         />
@@ -91,47 +95,8 @@ const AgentSection = ({
     <>
       <FormHeading
         title={title}
-        description="Identifique quién prepara el documento y seleccione al notario que lo revisará, aprobará y autorizará."
-        eyebrow="Responsabilidad del documento"
-        summary={[{ label: 'Notarios disponibles', value: notaries.length }]}
+        description="Seleccione al notario que autorizará el documento. Puede registrar quién lo preparó para su control interno."
       />
-      <Box
-        sx={{
-          bgcolor: '#f4f8f5',
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: 1,
-          mb: 3,
-          p: 2,
-        }}
-      >
-        <Typography component="h2" fontWeight={700} sx={{ mb: 0.5 }}>
-          Preparado por
-        </Typography>
-        <Typography color="text.secondary" variant="body2" sx={{ mb: 1.5 }}>
-          Dato opcional para control interno. Esta persona no autoriza la
-          auténtica ni aparece en su texto legal.
-        </Typography>
-        <TextField
-          fullWidth
-          label="Responsable de preparación"
-          onChange={(event) =>
-            agentProps.savePreparer(
-              agentProps.data.find((agent) => agent.id === event.target.value)
-            )
-          }
-          select
-          size="small"
-          value={agentProps.preparer?.id || ''}
-        >
-          <MenuItem value="">Sin especificar</MenuItem>
-          {agentProps.data.map((agent) => (
-            <MenuItem key={agent.id} value={agent.id}>
-              {agentName(agent)} — {agent.rol}
-            </MenuItem>
-          ))}
-        </TextField>
-      </Box>
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
         spacing={1.5}
@@ -153,6 +118,11 @@ const AgentSection = ({
           {agentProps.error}
         </Alert>
       )}
+      {savedNotice && (
+        <Alert severity="success" sx={{ mb: 2 }}>
+          {savedNotice}
+        </Alert>
+      )}
       {agentProps.loading && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <CircularProgress size={20} />
@@ -161,7 +131,7 @@ const AgentSection = ({
           </Typography>
         </Stack>
       )}
-      {!agentProps.loading && notaries.length === 0 && (
+      {!agentProps.loading && !agentProps.error && notaries.length === 0 && (
         <Alert severity="info">
           No hay notarios registrados. Agregue un notario para continuar.
         </Alert>
@@ -187,7 +157,11 @@ const AgentSection = ({
             }}
           >
             <ButtonBase
-              onClick={() => selectAgent(agent)}
+              aria-pressed={agentProps.selected?.id === agent.id}
+              onClick={() => {
+                agentProps.save(agent);
+                setSavedNotice('');
+              }}
               sx={{
                 display: 'block',
                 flex: 1,
@@ -248,7 +222,9 @@ const AgentSection = ({
                   }}
                 >
                   <Typography color="primary.main" fontWeight={650}>
-                    Seleccionar
+                    {agentProps.selected?.id === agent.id
+                      ? 'Notario seleccionado'
+                      : 'Seleccionar como notario'}
                   </Typography>
                 </Grid>
               </Grid>
@@ -271,6 +247,53 @@ const AgentSection = ({
             </Button>
           </Box>
         ))}
+      </Stack>
+      <Box sx={{ mt: 3 }}>
+        <Typography component="h2" fontWeight={700} sx={{ mb: 1 }}>
+          Preparado por (opcional)
+        </Typography>
+        <Autocomplete
+          openOnFocus
+          loading={agentProps.loading}
+          loadingText="Buscando personas registradas…"
+          noOptionsText={
+            agentProps.error
+              ? 'No se pudo cargar la lista.'
+              : 'No se encontraron personas registradas.'
+          }
+          options={agentProps.data}
+          value={
+            agentProps.data.find(
+              (agent) => agent.id === agentProps.preparer?.id
+            ) || null
+          }
+          getOptionLabel={(agent) => `${agentName(agent)} — ${agent.rol}`}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          onChange={(_, value) => agentProps.savePreparer(value)}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Buscar a quien preparó el documento"
+              helperText={
+                !agentProps.loading &&
+                !agentProps.error &&
+                !agentProps.data.length
+                  ? 'No hay personas registradas. Puede dejar este campo vacío.'
+                  : 'Busque por nombre. Este dato es de control interno.'
+              }
+              size="small"
+            />
+          )}
+        />
+      </Box>
+      <Stack alignItems="flex-end" sx={{ mt: 3 }}>
+        <Button
+          disabled={!isNotary(agentProps.selected)}
+          onClick={click}
+          variant="contained"
+        >
+          {nextLabel}
+        </Button>
       </Stack>
     </>
   );

@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import CircularProgress from '@mui/material/CircularProgress';
@@ -45,8 +45,14 @@ const App = () => {
     updateSelectedAgent: form.updateSelectedAgent,
   });
   const { state } = form;
-  const documentData = createCarSalePayload(state);
-  const reviewData = createCarSaleReviewData(state);
+  const capture = (field) => ({
+    data: form.edits[field] || state[field],
+    hasEdits: Boolean(form.edits[field]),
+    draftField: field,
+    onDraftChange: form.updateEdits,
+  });
+  const documentData = useMemo(() => createCarSalePayload(state), [state]);
+  const reviewData = useMemo(() => createCarSaleReviewData(state), [state]);
 
   const personSubmit = async (values) => {
     const saved = await peopleMemory.savePersonMemory(
@@ -215,6 +221,10 @@ const App = () => {
                 path="/compra-venta"
                 element={
                   <CarSale
+                    key={form.revision}
+                    progress={form.progress}
+                    onProgress={form.setProgress}
+                    hasPendingEdits={Object.keys(form.edits).length > 0}
                     agentProps={{
                       data: agentsMemory.agents,
                       loading: agentsMemory.agentsLoading,
@@ -228,7 +238,7 @@ const App = () => {
                       remove: agentsMemory.removeAgent,
                     }}
                     personProps={{
-                      data: state.personStates,
+                      ...capture('personStates'),
                       error: peopleMemory.peopleError,
                       people: peopleMemory.savedPeople,
                       occupations: peopleMemory.occupationOptions,
@@ -236,13 +246,13 @@ const App = () => {
                       save: personSubmit,
                     }}
                     carProps={{
-                      data: state.carStates,
+                      ...capture('carStates'),
                       error: vehicleMemory.vehicleError,
                       options: vehicleMemory.vehicleOptions,
                       save: carSubmit,
                     }}
                     vendorProps={{
-                      data: state.vendorStates,
+                      ...capture('vendorStates'),
                       error: peopleMemory.peopleError,
                       people: peopleMemory.savedPeople,
                       occupations: peopleMemory.occupationOptions,
@@ -250,7 +260,7 @@ const App = () => {
                       save: vendorSubmit,
                     }}
                     detailProps={{
-                      data: state.detailStates,
+                      ...capture('detailStates'),
                       save: detailSubmit,
                     }}
                     reviewData={reviewData}

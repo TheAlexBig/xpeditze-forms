@@ -3,66 +3,73 @@ import PersonSection from '../Sections/PersonSection';
 import CarSection from '../Sections/CarSection';
 import DetailSection from '../Sections/DetailSection';
 
+export const CAR_SALE_STEPS = [
+  'Responsables',
+  'Vendedor',
+  'Comprador',
+  'Vehículo',
+  'Firma y venta',
+];
+
 export function getStepContent(
   step,
   { agentProps, personProps, carProps, vendorProps, detailProps },
-  handleNext,
-  handleBack
+  click,
+  back,
+  returnToReview
 ) {
-  const stepComponents = [
-    {
-      component: (
+  switch (CAR_SALE_STEPS[step]) {
+    case 'Responsables':
+      return (
         <AgentSection
           agentProps={agentProps}
-          click={handleNext}
+          click={click}
+          nextLabel={returnToReview ? 'Volver a la revisión' : 'Continuar'}
           title="Preparación y autorización"
         />
-      ),
-    },
-    {
-      component: (
+      );
+    case 'Vendedor':
+      return (
         <PersonSection
-          personProps={personProps}
-          click={handleNext}
-          back={handleBack}
-          title="Datos del comprador"
-        />
-      ),
-    },
-    {
-      component: (
-        <CarSection
-          carProps={carProps}
-          click={handleNext}
-          back={handleBack}
-          title="Datos del vehículo"
-        />
-      ),
-    },
-    {
-      component: (
-        <PersonSection
+          key="seller"
           personProps={vendorProps}
-          click={handleNext}
-          back={handleBack}
+          click={click}
+          back={back}
+          review={returnToReview}
           title="Datos del vendedor"
         />
-      ),
-    },
-    {
-      component: (
+      );
+    case 'Comprador':
+      return (
+        <PersonSection
+          key="buyer"
+          personProps={personProps}
+          click={click}
+          back={back}
+          review={returnToReview}
+          title="Datos del comprador"
+        />
+      );
+    case 'Vehículo':
+      return (
+        <CarSection
+          carProps={carProps}
+          click={click}
+          back={back}
+          review={returnToReview}
+          title="Datos del vehículo"
+        />
+      );
+    case 'Firma y venta':
+      return (
         <DetailSection
           detailProps={detailProps}
-          click={handleNext}
-          back={handleBack}
+          click={click}
+          back={back}
           title="Firma y condiciones de venta"
         />
-      ),
-    },
-  ];
-
-  if (step >= 0 && step < stepComponents.length) {
-    return stepComponents[step].component;
+      );
+    default:
+      throw new Error('Unknown step');
   }
-  throw new Error('Unknown step');
 }

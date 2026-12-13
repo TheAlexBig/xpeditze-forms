@@ -165,13 +165,13 @@ export function ProgressiveFieldGroup({
       ? { color: 'success', label: 'Completo' }
       : optional
         ? { color: 'default', label: 'Opcional' }
-        : { color: 'default', label: 'Pendiente' };
+        : { color: 'warning', label: 'Por completar' };
 
   return (
     <Accordion
       disableGutters
       expanded={expanded}
-      onChange={() => onSelect(id)}
+      onChange={(_, open) => onSelect(open ? id : null)}
       sx={{
         border: '1px solid',
         borderColor: errorCount ? 'error.main' : 'divider',

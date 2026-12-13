@@ -1,5 +1,5 @@
 import React from 'react';
-import { buttonDefault } from '../FormButtons';
+import { workflowButtons } from '../FormButtons';
 
 import CarStructure from '../Structure/CarStructure';
 
@@ -11,6 +11,7 @@ const CarSection = ({
   click = () => {},
   back = () => {},
   title = '',
+  review = false,
 }) => {
   const saveAndContinue = async (submittedValues) => {
     const saved = await carProps.save(submittedValues);
@@ -19,27 +20,16 @@ const CarSection = ({
     }
   };
 
-  const formButtons = [
-    {
-      ...buttonDefault,
-      variant: 'outlined',
-      type: 'button',
-      text: 'Atrás',
-      action: back,
-    },
-    {
-      ...buttonDefault,
-      text: 'Guardar y continuar',
-    },
-  ];
-
   return (
     <CarStructure
       data={carProps.data}
+      onDraftChange={carProps.onDraftChange}
+      hasEdits={carProps.hasEdits}
+      draftField={carProps.draftField}
       error={carProps.error}
       options={carProps.options}
       title={title}
-      buttons={formButtons}
+      buttons={workflowButtons(back, review)}
       submitAction={saveAndContinue}
     />
   );

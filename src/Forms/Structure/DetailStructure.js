@@ -1,12 +1,16 @@
+import CarSaleDraftFields from './CarSaleDraftFields';
 import { useState } from 'react';
+import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
-import Checkbox from '@mui/material/Checkbox';
+import FormControl from '@mui/material/FormControl';
+import FormHelperText from '@mui/material/FormHelperText';
+import FormLabel from '@mui/material/FormLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Grid from '@mui/material/Grid';
 import MenuItem from '@mui/material/MenuItem';
-import Box from '@mui/material/Box';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import InputAdornment from '@mui/material/InputAdornment';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -65,13 +69,21 @@ const signingFields = [
   'hora_firma',
 ];
 
-const DetailStructure = ({ data, title, buttons, submitAction }) => {
+const DetailStructure = ({
+  data,
+  title,
+  buttons,
+  submitAction,
+  onDraftChange,
+  hasEdits,
+  draftField,
+}) => {
+  const [initialValues] = useState(data);
   const [activeGroup, setActiveGroup] = useState('conditions');
 
   return (
     <Formik
-      enableReinitialize
-      initialValues={data}
+      initialValues={initialValues}
       onSubmit={submitAction}
       validationSchema={Yup.object().shape(DetailValidationSchema)}
     >
@@ -86,9 +98,14 @@ const DetailStructure = ({ data, title, buttons, submitAction }) => {
         setFieldValue,
       }) => (
         <form onSubmit={handleSubmit} noValidate>
+          <CarSaleDraftFields
+            onChange={onDraftChange}
+            field={draftField}
+            hasEdits={hasEdits}
+          />
           <FormHeading
             title={title}
-            description="Defina las condiciones de venta y los datos del acto notarial."
+            description="Complete las condiciones de venta, el lugar y la hora de firma, y las preguntas sobre identificación."
             eyebrow="Cierre del documento"
             summary={detailSummary(values)}
           />
@@ -254,6 +271,7 @@ const DetailStructure = ({ data, title, buttons, submitAction }) => {
                     <DateField
                       {...fieldProps('fecha_firma', values, touched, errors)}
                       label="Fecha de firma"
+                      preserveIncomplete
                       onBlur={handleBlur}
                       onChange={handleChange}
                     />
@@ -279,14 +297,27 @@ const DetailStructure = ({ data, title, buttons, submitAction }) => {
                   <Grid size="grow">
                     <TextField
                       {...fieldProps('hora_firma', values, touched, errors)}
+                      helperText={
+                        (touched.hora_firma && errors.hora_firma) ||
+                        'Formato de 24 horas. 10:00 de la mañana se escribe 10:00; 2:00 de la tarde, 14:00.'
+                      }
                       slotProps={{
-                        htmlInput: { step: 300 },
-                        inputLabel: { shrink: true },
+                        htmlInput: { inputMode: 'numeric', maxLength: 5 },
                       }}
-                      label="Hora de firma"
+                      label="Hora de firma (HH:MM)"
                       onBlur={handleBlur}
-                      onChange={handleChange}
-                      type="time"
+                      onChange={(event) => {
+                        const digits = event.target.value
+                          .replace(/\D/g, '')
+                          .slice(0, 4);
+                        setFieldValue(
+                          'hora_firma',
+                          digits.length > 2
+                            ? `${digits.slice(0, 2)}:${digits.slice(2)}`
+                            : digits
+                        );
+                      }}
+                      placeholder="10:00"
                     />
                   </Grid>
                   <Grid size="auto">
@@ -306,9 +337,9 @@ const DetailStructure = ({ data, title, buttons, submitAction }) => {
           </ProgressiveFieldGroup>
           <ProgressiveFieldGroup
             id="knowledge"
-            title="Identificación ante notario"
-            description="Indique si el notario conoce personalmente a cada compareciente."
-            accent="#8a6540"
+            title="Identificación ante el notario"
+            description="Responda si el notario conoce personalmente al vendedor y al comprador."
+            accent="#17695d"
             complete={fieldsAreComplete(values, [
               'identifica_vendedor',
               'identifica_comprador',
@@ -324,46 +355,54 @@ const DetailStructure = ({ data, title, buttons, submitAction }) => {
           >
             <Grid container spacing={2}>
               {[
-                ['identifica_vendedor', 'El notario conoce al vendedor'],
-                ['identifica_comprador', 'El notario conoce al comprador'],
-              ].map(([field, label]) => (
-                <Grid
-                  key={field}
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                  }}
-                >
-                  <Box
-                    sx={{
-                      borderBottom: '1px solid',
-                      borderColor: 'divider',
-                      py: 1,
-                    }}
+                [
+                  'identifica_vendedor',
+                  '¿El notario conoce personalmente al vendedor?',
+                ],
+                [
+                  'identifica_comprador',
+                  '¿El notario conoce personalmente al comprador?',
+                ],
+              ].map(([field, question]) => (
+                <Grid key={field} size={{ xs: 12, sm: 6 }}>
+                  <FormControl
+                    component="fieldset"
+                    required
+                    error={Boolean(touched[field] && errors[field])}
                   >
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={values[field] === 'Sí'}
-                          onChange={(event) =>
-                            setFieldValue(
-                              field,
-                              event.target.checked ? 'Sí' : 'No'
-                            )
-                          }
-                        />
-                      }
-                      label={
-                        <Typography variant="body2" fontWeight={500}>
-                          {label}
-                        </Typography>
-                      }
-                    />
-                  </Box>
+                    <FormLabel component="legend">{question}</FormLabel>
+                    <RadioGroup
+                      name={field}
+                      onChange={handleChange}
+                      onBlur={handleBlur}
+                      row
+                      value={values[field] || ''}
+                    >
+                      <FormControlLabel
+                        value="Sí"
+                        control={<Radio />}
+                        label="Sí"
+                      />
+                      <FormControlLabel
+                        value="No"
+                        control={<Radio />}
+                        label="No"
+                      />
+                    </RadioGroup>
+                    {touched[field] && errors[field] && (
+                      <FormHelperText>{errors[field]}</FormHelperText>
+                    )}
+                  </FormControl>
                 </Grid>
               ))}
             </Grid>
           </ProgressiveFieldGroup>
+          {submitCount > 0 && Object.keys(errors).length > 0 && (
+            <Alert severity="error" sx={{ mt: 2 }}>
+              Abra las secciones marcadas «Revisar» y corrija los campos
+              indicados para continuar.
+            </Alert>
+          )}
           <FormActions buttons={buttons} />
         </form>
       )}

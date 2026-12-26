@@ -2,6 +2,11 @@ import Button from '@mui/material/Button';
 import Alert from '@mui/material/Alert';
 import Checkbox from '@mui/material/Checkbox';
 import Box from '@mui/material/Box';
+import FormControl from '@mui/material/FormControl';
+import FormHelperText from '@mui/material/FormHelperText';
+import FormLabel from '@mui/material/FormLabel';
+import Radio from '@mui/material/Radio';
+import RadioGroup from '@mui/material/RadioGroup';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import Grid from '@mui/material/Grid';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -24,6 +29,20 @@ import MutualPaymentPlanSummary from './MutualPaymentPlanSummary';
 import MutualCustomScheduleFields from './MutualCustomScheduleFields';
 import { currentTimeValue, todayValue } from '../../Functions/DateTimeValues';
 import DateField from './DateField';
+
+const instruments = [
+  {
+    value: 'PRIVATE_AUTHENTICATED',
+    label: 'Documento privado autenticado',
+    description:
+      'Las partes firman un contrato privado y el notario autentica las firmas.',
+  },
+  {
+    value: 'PUBLIC_DEED',
+    label: 'Escritura pública',
+    description: 'El notario incorpora el mutuo a su protocolo.',
+  },
+];
 
 const required = 'Campo requerido';
 const schema = Yup.object({
@@ -59,10 +78,19 @@ const schema = Yup.object({
           }
         ),
   }),
-  installmentCount: Yup.number().when('paymentScheduleMode', {
+  calculatedPaymentKind: Yup.string().when('paymentScheduleMode', {
     is: 'CALCULATED',
-    then: (value) => value.integer().positive().required(required),
+    then: (value) => value.required('Seleccione cómo se devolverá el préstamo'),
   }),
+  installmentCount: Yup.number().when(
+    ['paymentScheduleMode', 'calculatedPaymentKind'],
+    {
+      is: (schedule, kind) =>
+        schedule === 'CALCULATED' && kind === 'INSTALLMENTS',
+      then: (value) =>
+        value.integer().min(2, 'Ingrese al menos dos pagos').required(required),
+    }
+  ),
   customInstallments: Yup.array().when('paymentScheduleMode', {
     is: 'CUSTOM',
     then: (value) =>
@@ -104,6 +132,15 @@ const schema = Yup.object({
     is: 'PUBLIC_DEED',
     then: (value) => value.integer().positive().required(required),
   }),
+  protocolBookNumber: Yup.number().when('instrumentType', {
+    is: 'PUBLIC_DEED',
+    then: (value) =>
+      value
+        .integer()
+        .positive()
+        .max(2147483647, 'Ingrese un número de libro válido')
+        .required(required),
+  }),
   guaranteeDetails: Yup.string().when('guaranteeType', {
     is: (value) => ['MOVABLE', 'MORTGAGE'].includes(value),
     then: (value) => value.required(required),
@@ -126,7 +163,8 @@ const schema = Yup.object({
         ? values.dueDate
         : values?.termQuantity && values?.termUnit;
   if (
-    !values?.amount ||
+    !values?.paymentScheduleMode ||
+    !values.amount ||
     (values?.paymentScheduleMode !== 'CUSTOM' && !values?.installmentCount) ||
     !values?.signingDate ||
     !termReady
@@ -163,11 +201,22 @@ export default function MutualTermsStructure({
   goesToReview,
 }) {
   const [activeGroup, setActiveGroup] = useState('capital');
+  const instrumentId = useId();
   return (
     <Formik
       enableReinitialize
-      initialValues={data}
-      onSubmit={(values) => {
+      initialValues={{
+        ...data,
+        calculatedPaymentKind:
+          Number(data.installmentCount) === 1
+            ? 'SINGLE'
+            : Number(data.installmentCount) > 1
+              ? 'INSTALLMENTS'
+              : '',
+      }}
+      onSubmit={(formValues) => {
+        const values = { ...formValues };
+        delete values.calculatedPaymentKind;
         const preview = calculateMutualPreview(values);
         if (!preview) return;
         const unit = { DAYS: 'días', MONTHS: 'meses', YEARS: 'años' };
@@ -194,54 +243,55 @@ export default function MutualTermsStructure({
         handleSubmit,
         submitCount,
         setFieldValue,
+        setValues,
       }) => {
-        const preview = calculateMutualPreview(values);
+        const canPreview =
+          values.paymentScheduleMode === 'CUSTOM' ||
+          (values.paymentScheduleMode === 'CALCULATED' &&
+            (values.calculatedPaymentKind === 'SINGLE' ||
+              Number(values.installmentCount) >= 2));
+        const preview = canPreview ? calculateMutualPreview(values) : null;
+        const fieldError = (name) =>
+          (submitCount > 0 || touched[name]) && errors[name];
+        const planMessage =
+          !values.amount || !values.signingDate
+            ? 'Ingrese el monto del préstamo y la fecha de firma.'
+            : !values.paymentScheduleMode
+              ? 'Elija cómo se acordaron los pagos.'
+              : values.paymentScheduleMode === 'CUSTOM'
+                ? 'Ingrese las fechas, el capital y el interés de cada pago. El capital de los pagos debe sumar el monto del préstamo.'
+                : 'Complete el vencimiento y la cantidad de pagos para ver el calendario.';
         return (
           <form onSubmit={handleSubmit} noValidate>
             <FormHeading
               eyebrow="Condiciones del crédito"
               title="Términos del mutuo"
-              description="Defina capital, plazo, pago, intereses opcionales y datos de autenticación."
+              description="Indique cuánto se presta, cómo se devolverá y qué documento se firmará."
               summary={[
                 { label: 'Monto', value: values.amount && `$${values.amount}` },
                 {
                   label: 'Cuotas',
-                  value:
-                    values.paymentScheduleMode === 'CUSTOM'
-                      ? values.customInstallments.length
-                      : values.installmentCount,
+                  value: preview?.installments.length,
                 },
               ]}
             />
             <ProgressiveFieldGroup
               id="capital"
-              title="Capital y forma de pago"
-              complete={
-                Boolean(preview) &&
-                fieldsAreComplete(values, [
-                  'amount',
-                  'paymentScheduleMode',
-                  'paymentMethod',
-                  ...(values.paymentMethod === 'BANK_TRANSFER'
-                    ? ['paymentBank', 'paymentAccount']
-                    : ['paymentDetails']),
-                ])
-              }
+              title="Monto y plan de pagos"
+              complete={Boolean(preview)}
               errorCount={countFieldErrors(
                 errors,
                 [
                   'amount',
+                  'signingDate',
                   'paymentScheduleMode',
+                  'calculatedPaymentKind',
                   'customInstallments',
                   'termMode',
                   'termQuantity',
                   'termUnit',
                   'dueDate',
                   'installmentCount',
-                  'paymentMethod',
-                  'paymentBank',
-                  'paymentAccount',
-                  'paymentDetails',
                 ],
                 touched,
                 submitCount > 0
@@ -265,50 +315,91 @@ export default function MutualTermsStructure({
                         ),
                       },
                     }}
-                    label="Capital"
+                    label="Monto del préstamo"
                     type="number"
                     onChange={handleChange}
                     onBlur={handleBlur}
                   />
                 </Grid>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <TextField
-                    {...field('paymentScheduleMode', values, touched, errors)}
-                    label="Definir plan de pagos por"
-                    select
-                    onChange={(event) => {
-                      handleChange(event);
-                      setFieldValue('monthlyInterest', '');
-                      if (
-                        event.target.value === 'CUSTOM' &&
-                        values.customInstallments.length === 0
-                      ) {
-                        setFieldValue('customInstallments', [
-                          { date: '', capital: values.amount, interest: '0' },
-                        ]);
-                      }
-                    }}
-                    onBlur={handleBlur}
+                <Grid
+                  size={{
+                    xs: 12,
+                    sm: 6,
+                  }}
+                >
+                  <Grid container spacing={1}>
+                    <Grid size="grow">
+                      <DateField
+                        {...field('signingDate', values, touched, errors)}
+                        label="Fecha de firma"
+                        error={Boolean(fieldError('signingDate'))}
+                        helperText={
+                          fieldError('signingDate') ||
+                          'El calendario de pagos empieza en esta fecha.'
+                        }
+                        onBlur={handleBlur}
+                        onChange={handleChange}
+                      />
+                    </Grid>
+                    <Grid size="auto">
+                      <Button
+                        onClick={() =>
+                          setFieldValue('signingDate', todayValue())
+                        }
+                        sx={{ height: '100%' }}
+                        variant="outlined"
+                      >
+                        Hoy
+                      </Button>
+                    </Grid>
+                  </Grid>
+                </Grid>
+                <Grid size={12}>
+                  <FormControl
+                    component="fieldset"
+                    error={Boolean(fieldError('paymentScheduleMode'))}
                   >
-                    <MenuItem value="CALCULATED">Cuotas calculadas</MenuItem>
-                    <MenuItem value="CUSTOM">Fechas y montos pactados</MenuItem>
-                  </TextField>
+                    <FormLabel component="legend">Modalidad de pago</FormLabel>
+                    <RadioGroup
+                      name="paymentScheduleMode"
+                      value={values.paymentScheduleMode}
+                      onBlur={handleBlur}
+                      onChange={(_, mode) =>
+                        setValues((current) => ({
+                          ...current,
+                          paymentScheduleMode: mode,
+                          customInstallments:
+                            mode === 'CUSTOM' &&
+                            !current.customInstallments.length
+                              ? [{ date: '', capital: '', interest: '0' }]
+                              : current.customInstallments,
+                        }))
+                      }
+                    >
+                      <FormControlLabel
+                        value="CALCULATED"
+                        control={<Radio />}
+                        label="Calcular las cuotas con el plazo y el número de pagos"
+                      />
+                      <FormControlLabel
+                        value="CUSTOM"
+                        control={<Radio />}
+                        label="Ingresar fechas y montos pactados"
+                      />
+                    </RadioGroup>
+                    {fieldError('paymentScheduleMode') && (
+                      <FormHelperText>
+                        {errors.paymentScheduleMode}
+                      </FormHelperText>
+                    )}
+                  </FormControl>
                 </Grid>
                 {values.paymentScheduleMode === 'CALCULATED' ? (
                   <>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
-                        {...field('monthlyInterest', values, touched, errors)}
-                        label="Tasa mensual incluida en la cuota (%) — opcional"
-                        type="number"
-                        onChange={handleChange}
-                        onBlur={handleBlur}
-                      />
-                    </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
                         {...field('termMode', values, touched, errors)}
-                        label="Definir vencimiento por"
+                        label="Vencimiento del préstamo"
                         select
                         onChange={(event) => {
                           handleChange(event);
@@ -316,9 +407,11 @@ export default function MutualTermsStructure({
                         }}
                         onBlur={handleBlur}
                       >
-                        <MenuItem value="DURATION">Cantidad y unidad</MenuItem>
+                        <MenuItem value="DURATION">
+                          Al cumplirse un plazo desde la firma
+                        </MenuItem>
                         <MenuItem value="SPECIFIC_DATE">
-                          Fecha específica
+                          En una fecha pactada
                         </MenuItem>
                       </TextField>
                     </Grid>
@@ -327,7 +420,7 @@ export default function MutualTermsStructure({
                         <Grid size={{ xs: 12, sm: 3 }}>
                           <TextField
                             {...field('termQuantity', values, touched, errors)}
-                            label="Cantidad"
+                            label="Duración del plazo"
                             type="number"
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -336,7 +429,7 @@ export default function MutualTermsStructure({
                         <Grid size={{ xs: 12, sm: 3 }}>
                           <TextField
                             {...field('termUnit', values, touched, errors)}
-                            label="Unidad"
+                            label="Unidad del plazo"
                             select
                             onChange={handleChange}
                             onBlur={handleBlur}
@@ -358,39 +451,146 @@ export default function MutualTermsStructure({
                         />
                       </Grid>
                     )}
+                    <Grid size={12}>
+                      <FormControl
+                        component="fieldset"
+                        error={Boolean(
+                          fieldError('calculatedPaymentKind') ||
+                          (values.calculatedPaymentKind === 'SINGLE' &&
+                            fieldError('installmentCount'))
+                        )}
+                      >
+                        <FormLabel component="legend">
+                          Cantidad de pagos
+                        </FormLabel>
+                        <RadioGroup
+                          name="calculatedPaymentKind"
+                          value={values.calculatedPaymentKind}
+                          onBlur={handleBlur}
+                          onChange={(_, kind) =>
+                            setValues((current) => ({
+                              ...current,
+                              calculatedPaymentKind: kind,
+                              installmentCount: kind === 'SINGLE' ? '1' : '',
+                            }))
+                          }
+                        >
+                          <FormControlLabel
+                            value="SINGLE"
+                            control={<Radio />}
+                            label="Un solo pago al vencimiento"
+                          />
+                          <FormControlLabel
+                            value="INSTALLMENTS"
+                            control={<Radio />}
+                            label="Varias cuotas"
+                          />
+                        </RadioGroup>
+                        {fieldError('calculatedPaymentKind') && (
+                          <FormHelperText>
+                            {errors.calculatedPaymentKind}
+                          </FormHelperText>
+                        )}
+                        {values.calculatedPaymentKind === 'SINGLE' &&
+                          fieldError('installmentCount') && (
+                            <FormHelperText>
+                              {errors.installmentCount}
+                            </FormHelperText>
+                          )}
+                      </FormControl>
+                    </Grid>
+                    {values.calculatedPaymentKind === 'INSTALLMENTS' && (
+                      <Grid size={{ xs: 12, sm: 6 }}>
+                        <TextField
+                          {...field(
+                            'installmentCount',
+                            values,
+                            touched,
+                            errors
+                          )}
+                          label="Número de cuotas"
+                          error={Boolean(fieldError('installmentCount'))}
+                          helperText={
+                            fieldError('installmentCount') ||
+                            'Ejemplo: 6 cuotas en 12 meses son pagos cada dos meses.'
+                          }
+                          type="number"
+                          onChange={handleChange}
+                          onBlur={handleBlur}
+                        />
+                      </Grid>
+                    )}
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <TextField
-                        {...field('installmentCount', values, touched, errors)}
-                        label="Número de cuotas"
+                        {...field('monthlyInterest', values, touched, errors)}
+                        label="Tasa de interés mensual (%) — opcional"
                         type="number"
                         onChange={handleChange}
                         onBlur={handleBlur}
                       />
                     </Grid>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <TextField
-                        fullWidth
-                        slotProps={{ input: { readOnly: true } }}
-                        label="Valor inicial por cuota"
-                        value={
-                          preview
-                            ? `$${preview.installmentAmount.toFixed(2)}`
-                            : ''
-                        }
-                      />
-                    </Grid>
                   </>
                 ) : (
-                  <Grid size={12}>
-                    <MutualCustomScheduleFields
-                      errors={errors.customInstallments}
-                      installments={values.customInstallments}
-                      onBlur={handleBlur}
-                      onChange={handleChange}
-                      setFieldValue={setFieldValue}
-                    />
-                  </Grid>
+                  values.paymentScheduleMode === 'CUSTOM' && (
+                    <Grid size={12}>
+                      <MutualCustomScheduleFields
+                        errors={errors.customInstallments}
+                        installments={values.customInstallments}
+                        onBlur={handleBlur}
+                        onChange={handleChange}
+                        setFieldValue={setFieldValue}
+                      />
+                    </Grid>
+                  )
                 )}
+              </Grid>
+              {values.paymentScheduleMode === 'CALCULATED' &&
+                Number(values.monthlyInterest) > 0 && (
+                  <Alert severity="info" sx={{ mt: 2 }}>
+                    La cuota ya incluye este costo. El documento lo identifica
+                    expresamente y aclara que no se agregará otro interés
+                    ordinario si los pagos se realizan según lo pactado.
+                  </Alert>
+                )}
+              {preview ? (
+                <MutualPaymentPlanSummary
+                  preview={preview}
+                  calculated={values.paymentScheduleMode === 'CALCULATED'}
+                />
+              ) : (
+                <Typography
+                  color="text.secondary"
+                  sx={{ mt: 2 }}
+                  variant="body2"
+                >
+                  {fieldError('installmentCount') || planMessage}
+                </Typography>
+              )}
+            </ProgressiveFieldGroup>
+            <ProgressiveFieldGroup
+              id="payment"
+              title="Medio de pago"
+              complete={fieldsAreComplete(values, [
+                'paymentMethod',
+                ...(values.paymentMethod === 'BANK_TRANSFER'
+                  ? ['paymentBank', 'paymentAccount']
+                  : ['paymentDetails']),
+              ])}
+              errorCount={countFieldErrors(
+                errors,
+                [
+                  'paymentMethod',
+                  'paymentBank',
+                  'paymentAccount',
+                  'paymentDetails',
+                ],
+                touched,
+                submitCount > 0
+              )}
+              expanded={activeGroup === 'payment'}
+              onSelect={setActiveGroup}
+            >
+              <Grid container spacing={2}>
                 <Grid
                   size={{
                     xs: 12,
@@ -444,21 +644,18 @@ export default function MutualTermsStructure({
                           ? 'Lugar del pago en efectivo'
                           : 'Forma y lugar de pago pactados'
                       }
+                      helperText={
+                        fieldError('paymentDetails') ||
+                        (values.paymentMethod === 'CASH'
+                          ? 'Ejemplo: el domicilio del acreedor, en el distrito de Santa Tecla.'
+                          : undefined)
+                      }
                       onChange={handleChange}
                       onBlur={handleBlur}
                     />
                   </Grid>
                 )}
               </Grid>
-              {values.paymentScheduleMode === 'CALCULATED' &&
-                Number(values.monthlyInterest) > 0 && (
-                  <Alert severity="info" sx={{ mt: 2 }}>
-                    La cuota ya incluye este costo. El documento lo identifica
-                    expresamente y aclara que no se agregará otro interés
-                    ordinario si los pagos se realizan según lo pactado.
-                  </Alert>
-                )}
-              {preview && <MutualPaymentPlanSummary preview={preview} />}
             </ProgressiveFieldGroup>
             <ProgressiveFieldGroup
               id="interest"
@@ -577,17 +774,17 @@ export default function MutualTermsStructure({
             </ProgressiveFieldGroup>
             <ProgressiveFieldGroup
               id="instrument"
-              title="Instrumento"
+              title="Formalización del mutuo"
               accent="#2f7c70"
               complete={fieldsAreComplete(
                 values,
                 values.instrumentType === 'PUBLIC_DEED'
-                  ? ['instrumentType', 'deedNumber']
+                  ? ['instrumentType', 'deedNumber', 'protocolBookNumber']
                   : ['instrumentType']
               )}
               errorCount={countFieldErrors(
                 errors,
-                ['instrumentType', 'deedNumber'],
+                ['instrumentType', 'deedNumber', 'protocolBookNumber'],
                 touched,
                 submitCount > 0
               )}
@@ -595,41 +792,108 @@ export default function MutualTermsStructure({
               onSelect={setActiveGroup}
             >
               <Grid container spacing={2}>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                  }}
-                >
-                  <TextField
-                    {...field('instrumentType', values, touched, errors)}
-                    disabled={values.guaranteeType === 'MORTGAGE'}
-                    label="Tipo de instrumento"
-                    select
-                    onChange={handleChange}
-                    onBlur={handleBlur}
+                <Grid size={12}>
+                  <FormControl
+                    component="fieldset"
+                    error={Boolean(fieldError('instrumentType'))}
                   >
-                    <MenuItem value="PRIVATE_AUTHENTICATED">
-                      Documento privado autenticado
-                    </MenuItem>
-                    <MenuItem value="PUBLIC_DEED">Escritura pública</MenuItem>
-                  </TextField>
-                </Grid>
-                {values.instrumentType === 'PUBLIC_DEED' && (
-                  <Grid
-                    size={{
-                      xs: 12,
-                      sm: 6,
-                    }}
-                  >
-                    <TextField
-                      {...field('deedNumber', values, touched, errors)}
-                      label="Número de escritura"
-                      type="number"
+                    <FormLabel component="legend">
+                      Documento que se firmará
+                    </FormLabel>
+                    <RadioGroup
+                      name="instrumentType"
+                      value={values.instrumentType}
                       onChange={handleChange}
                       onBlur={handleBlur}
-                    />
-                  </Grid>
+                      sx={{ gap: 1.25, mt: 1.25 }}
+                    >
+                      {instruments.map(({ value, label, description }) => {
+                        const descriptionId = `${instrumentId}-${value}`;
+                        return (
+                          <Box
+                            key={value}
+                            sx={{
+                              border: '1px solid',
+                              borderColor: 'divider',
+                              borderRadius: 1,
+                              p: 1,
+                            }}
+                          >
+                            <FormControlLabel
+                              value={value}
+                              disabled={
+                                value === 'PRIVATE_AUTHENTICATED' &&
+                                values.guaranteeType === 'MORTGAGE'
+                              }
+                              control={
+                                <Radio
+                                  slotProps={{
+                                    input: {
+                                      'aria-describedby': descriptionId,
+                                    },
+                                  }}
+                                  sx={{ mr: 0.5, p: 0.75 }}
+                                />
+                              }
+                              label={
+                                <Typography component="span" fontWeight={650}>
+                                  {label}
+                                </Typography>
+                              }
+                              sx={{ m: 0 }}
+                            />
+                            <Typography
+                              id={descriptionId}
+                              color="text.secondary"
+                              variant="body2"
+                              sx={{ ml: 5, mt: 0.25, mb: 0.5 }}
+                            >
+                              {description}
+                            </Typography>
+                          </Box>
+                        );
+                      })}
+                    </RadioGroup>
+                    {fieldError('instrumentType') && (
+                      <FormHelperText>{errors.instrumentType}</FormHelperText>
+                    )}
+                    {values.guaranteeType === 'MORTGAGE' && (
+                      <FormHelperText>
+                        La garantía hipotecaria requiere escritura pública.
+                      </FormHelperText>
+                    )}
+                  </FormControl>
+                </Grid>
+                {values.instrumentType === 'PUBLIC_DEED' && (
+                  <>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <TextField
+                        {...field('deedNumber', values, touched, errors)}
+                        label="Número de escritura"
+                        error={Boolean(fieldError('deedNumber'))}
+                        helperText={fieldError('deedNumber')}
+                        type="number"
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                    </Grid>
+                    <Grid size={{ xs: 12, sm: 6 }}>
+                      <TextField
+                        {...field(
+                          'protocolBookNumber',
+                          values,
+                          touched,
+                          errors
+                        )}
+                        label="Número de libro de protocolo"
+                        error={Boolean(fieldError('protocolBookNumber'))}
+                        helperText={fieldError('protocolBookNumber')}
+                        type="number"
+                        onChange={handleChange}
+                        onBlur={handleBlur}
+                      />
+                    </Grid>
+                  </>
                 )}
               </Grid>
             </ProgressiveFieldGroup>
@@ -753,14 +1017,13 @@ export default function MutualTermsStructure({
             </ProgressiveFieldGroup>
             <ProgressiveFieldGroup
               id="signing"
-              title="Lugar y momento de firma"
+              title="Lugar y hora de firma"
               description="Seleccione municipio y distrito según la reorganización territorial vigente."
               accent="#2f7c70"
               complete={fieldsAreComplete(values, [
                 'signingState',
                 'signingMunicipality',
                 'signingDistrict',
-                'signingDate',
                 'signingTime',
               ])}
               errorCount={countFieldErrors(
@@ -769,7 +1032,6 @@ export default function MutualTermsStructure({
                   'signingState',
                   'signingMunicipality',
                   'signingDistrict',
-                  'signingDate',
                   'signingTime',
                 ],
                 touched,
@@ -853,34 +1115,6 @@ export default function MutualTermsStructure({
                       </MenuItem>
                     ))}
                   </TextField>
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 6,
-                  }}
-                >
-                  <Grid container spacing={1}>
-                    <Grid size="grow">
-                      <DateField
-                        {...field('signingDate', values, touched, errors)}
-                        label="Fecha de firma"
-                        onBlur={handleBlur}
-                        onChange={handleChange}
-                      />
-                    </Grid>
-                    <Grid size="auto">
-                      <Button
-                        onClick={() =>
-                          setFieldValue('signingDate', todayValue())
-                        }
-                        sx={{ height: '100%' }}
-                        variant="outlined"
-                      >
-                        Hoy
-                      </Button>
-                    </Grid>
-                  </Grid>
                 </Grid>
                 <Grid
                   size={{
@@ -989,4 +1223,4 @@ export default function MutualTermsStructure({
     </Formik>
   );
 }
-import { useState } from 'react';
+import { useId, useState } from 'react';

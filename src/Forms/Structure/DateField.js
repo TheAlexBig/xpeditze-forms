@@ -52,7 +52,7 @@ export default function DateField({
     setDisplayValue(nextDisplayValue);
     setDisplayError(
       nextDisplayValue.length === 10 && !nextValue
-        ? 'Ingrese una fecha válida en formato dd/mm/yyyy.'
+        ? 'Ingrese una fecha válida en formato dd/mm/aaaa.'
         : ''
     );
     emit(nextValue || (preserveIncomplete ? nextDisplayValue : ''));
@@ -87,7 +87,7 @@ export default function DateField({
             ...inputProps,
             inputMode: 'numeric',
             maxLength: 10,
-            placeholder: 'dd/mm/yyyy',
+            placeholder: 'dd/mm/aaaa',
           },
           input: {
             ...slotProps.input,

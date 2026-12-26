@@ -94,6 +94,7 @@ describe('mutual payload', () => {
         pledgeValue: '5000.22',
         guaranteeDetails: '',
         deedNumber: '21',
+        protocolBookNumber: '2',
         signingState: 'La Libertad',
         signingMunicipality: 'La Libertad Sur',
         signingDistrict: 'Santa Tecla',
@@ -129,6 +130,7 @@ describe('mutual payload', () => {
     );
     expect(payload.condiciones.monto_numerico).toBe('5000.22');
     expect(payload.condiciones.numero_escritura_texto).toBe('VEINTIUNO');
+    expect(payload.condiciones.numero_libro).toBe(2);
     expect(payload.garantia_prendaria.valor).toBe(
       'CINCO MIL CON VEINTIDÓS CENTAVOS'
     );

@@ -5,6 +5,7 @@ import {
   calculateMutualPreview,
   formatMutualDate,
   formatMutualMoney,
+  formatMutualPaymentFrequency,
 } from '../Forms/MutualFinancialPreview';
 
 const emptyValue = 'Pendiente';
@@ -225,7 +226,13 @@ export default function MutualReview({ data, onEdit }) {
           values: [
             ['Instrumento', instrumentLabels[data.terms.instrumentType]],
             ...(data.terms.instrumentType === 'PUBLIC_DEED'
-              ? [['Número de escritura', data.terms.deedNumber]]
+              ? [
+                  ['Número de escritura', data.terms.deedNumber],
+                  [
+                    'Número de libro de protocolo',
+                    data.terms.protocolBookNumber,
+                  ],
+                ]
               : []),
             ['Garantía', guaranteeLabels[data.terms.guaranteeType]],
             ...(data.terms.guaranteeDetails
@@ -297,9 +304,14 @@ export default function MutualReview({ data, onEdit }) {
           {
             title: 'Plan de pagos',
             accent: '#17695d',
-            summary: `${formatMutualMoney(preview.total)} · ${preview.periodicity}`,
+            summary: `${formatMutualMoney(preview.total)} · ${formatMutualPaymentFrequency(preview)}`,
             step: 3,
-            content: <MutualPaymentPlanSummary preview={preview} />,
+            content: (
+              <MutualPaymentPlanSummary
+                preview={preview}
+                calculated={data.terms.paymentScheduleMode !== 'CUSTOM'}
+              />
+            ),
           },
         ]
       : []),

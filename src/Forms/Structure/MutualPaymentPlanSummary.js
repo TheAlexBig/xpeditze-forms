@@ -2,7 +2,11 @@ import Box from '@mui/material/Box';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
-import { formatMutualDate, formatMutualMoney } from '../MutualFinancialPreview';
+import {
+  formatMutualDate,
+  formatMutualMoney,
+  formatMutualPaymentFrequency,
+} from '../MutualFinancialPreview';
 
 const SummaryValue = ({ label, value, emphasized = false }) => (
   <Grid
@@ -20,7 +24,11 @@ const SummaryValue = ({ label, value, emphasized = false }) => (
   </Grid>
 );
 
-export default function MutualPaymentPlanSummary({ preview }) {
+export default function MutualPaymentPlanSummary({ preview, calculated }) {
+  const { installments } = preview;
+  const first = installments[0];
+  const last = installments.at(-1);
+  const onePayment = installments.length === 1;
   return (
     <Box
       sx={{
@@ -49,12 +57,27 @@ export default function MutualPaymentPlanSummary({ preview }) {
           value={formatMutualMoney(preview.total)}
           emphasized
         />
-        <SummaryValue label="Periodicidad" value={preview.periodicity} />
+        <SummaryValue label="Número de pagos" value={installments.length} />
         <SummaryValue
-          label="Vencimiento final"
-          value={formatMutualDate(preview.dueDate)}
+          label="Frecuencia"
+          value={formatMutualPaymentFrequency(preview)}
+        />
+        {!onePayment && (
+          <SummaryValue
+            label="Primer pago"
+            value={`${formatMutualMoney(first.total)} · ${formatMutualDate(first.date)}`}
+          />
+        )}
+        <SummaryValue
+          label={onePayment ? 'Pago al vencimiento' : 'Último pago'}
+          value={`${formatMutualMoney(last.total)} · ${formatMutualDate(last.date)}`}
         />
       </Grid>
+      {calculated && first.total !== last.total && (
+        <Typography color="text.secondary" sx={{ mt: 1 }} variant="body2">
+          La última cuota se ajusta para saldar el préstamo.
+        </Typography>
+      )}
       <Typography fontWeight={700} sx={{ mb: 1, mt: 2 }} variant="caption">
         Fechas de pago
       </Typography>
@@ -69,15 +92,14 @@ export default function MutualPaymentPlanSummary({ preview }) {
           overflowY: 'auto',
         }}
       >
-        {preview.installments.map((installment, index) => (
+        {installments.map((installment, index) => (
           <Stack
             direction={{ xs: 'column', sm: 'row' }}
             key={`${installment.date}-${index}`}
             spacing={0.5}
             sx={{
               alignItems: { xs: 'flex-start', sm: 'center' },
-              borderBottom:
-                index < preview.installments.length - 1 ? '1px solid' : 0,
+              borderBottom: index < installments.length - 1 ? '1px solid' : 0,
               borderColor: 'divider',
               justifyContent: 'space-between',
               px: 1.5,
@@ -86,7 +108,8 @@ export default function MutualPaymentPlanSummary({ preview }) {
           >
             <Box>
               <Typography fontWeight={700} variant="body2">
-                Cuota {index + 1} · {formatMutualDate(installment.date)}
+                {onePayment ? 'Pago único' : `Cuota ${index + 1}`} ·{' '}
+                {formatMutualDate(installment.date)}
               </Typography>
               <Typography color="text.secondary" variant="caption">
                 Capital {formatMutualMoney(installment.capital)} · Interés{' '}

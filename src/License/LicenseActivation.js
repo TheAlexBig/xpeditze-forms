@@ -8,6 +8,8 @@ import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
+const licenseEmail = 'alex.valladares.dev@gmail.com';
+
 export default function LicenseActivation({
   activate,
   error,
@@ -15,6 +17,21 @@ export default function LicenseActivation({
   status,
 }) {
   const [fileError, setFileError] = useState('');
+  const [copyMessage, setCopyMessage] = useState('');
+  const machineCode = status?.machineCode;
+  const subject = encodeURIComponent('Solicitud de licencia de Xpeditze');
+  const body = encodeURIComponent(
+    `Hola, quiero solicitar una licencia de Xpeditze.\r\n\r\nCódigo del equipo: ${machineCode}\r\n\r\nGracias.`
+  );
+
+  const copyMachineCode = async () => {
+    try {
+      await navigator.clipboard.writeText(machineCode);
+      setCopyMessage('Código copiado.');
+    } catch {
+      setCopyMessage('Seleccione el código para copiarlo manualmente.');
+    }
+  };
 
   const importLicense = async (event) => {
     const [file] = event.target.files;
@@ -43,11 +60,11 @@ export default function LicenseActivation({
                 Activación requerida
               </Typography>
               <Typography component="h1" variant="h4">
-                Active Xpeditze
+                Activar Xpeditze
               </Typography>
               <Typography color="text.secondary" sx={{ mt: 1 }}>
-                Envíe el código de este equipo al proveedor e importe el archivo
-                de licencia recibido.
+                Solicite una licencia con el código de este equipo. Cuando
+                reciba el archivo, impórtelo aquí.
               </Typography>
             </Box>
             <Box
@@ -66,7 +83,31 @@ export default function LicenseActivation({
                 fontWeight={700}
                 sx={{ overflowWrap: 'anywhere' }}
               >
-                {status?.machineCode || 'Calculando...'}
+                {machineCode || 'Código no disponible'}
+              </Typography>
+              {machineCode && (
+                <Stack
+                  direction={{ xs: 'column', sm: 'row' }}
+                  spacing={1}
+                  sx={{ mt: 1 }}
+                >
+                  <Button
+                    href={`mailto:${licenseEmail}?subject=${subject}&body=${body}`}
+                    variant="outlined"
+                  >
+                    Solicitar licencia por correo
+                  </Button>
+                  <Button onClick={copyMachineCode}>Copiar código</Button>
+                </Stack>
+              )}
+              {copyMessage && (
+                <Typography role="status" variant="body2" sx={{ mt: 1 }}>
+                  {copyMessage}
+                </Typography>
+              )}
+              <Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>
+                Revise el correo antes de enviarlo. También puede escribir a{' '}
+                {licenseEmail}.
               </Typography>
             </Box>
             {(error || fileError) && (

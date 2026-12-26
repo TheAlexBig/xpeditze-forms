@@ -1,6 +1,7 @@
+import { esES } from '@mui/material/locale';
 import { createTheme } from '@mui/material/styles';
 
-const theme = createTheme({
+const options = {
   palette: {
     primary: {
       main: '#17695d',
@@ -172,6 +173,15 @@ const theme = createTheme({
       },
     },
   },
-});
+};
 
-export default theme;
+export default createTheme(options, esES, {
+  components: {
+    MuiAutocomplete: {
+      defaultProps: {
+        noOptionsText: 'No hay opciones',
+        openText: 'Abrir opciones',
+      },
+    },
+  },
+});

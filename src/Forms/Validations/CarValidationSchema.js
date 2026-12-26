@@ -12,7 +12,7 @@ export const CarValidationSchema = {
     .required('Campo requerido')
     .matches(
       /^([A-Z0-9])+(-{1})([A-Z0-9])+$/g,
-      'Solo se admiten numeros, letras mayusculas y el uso de un solo guión'
+      'Use números, letras mayúsculas y un solo guion.'
     ),
   marca: Yup.string()
     .required('Campo requerido')
@@ -49,7 +49,7 @@ export const CarValidationSchema = {
       then: (schema) =>
         schema
           .required('Campo requerido')
-          .positive('Solo se permiten numeros positivos'),
+          .positive('Solo se permiten números positivos'),
     }),
   unidad_capacidad: Yup.string().when('clase', {
     is: (value) => value?.toLocaleLowerCase() !== 'camión pesado',

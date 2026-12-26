@@ -29,7 +29,7 @@ describe('history draft navigation', () => {
       )
     ).toBe(route);
     expect(readDraft(storage)).toEqual({
-      schemaVersion: type === 'marriage' ? 4 : 3,
+      schemaVersion: 4,
       state: draft,
       savedAt: '2026-11-23T12:00:00.000Z',
     });

@@ -21,6 +21,11 @@ export const formatMutualMoney = (value) =>
     minimumFractionDigits: 2,
   }).format(Number(value));
 
+export const formatMutualPaymentFrequency = (preview) =>
+  preview.installments.length === 1
+    ? 'Un solo pago al vencimiento'
+    : preview.periodicity;
+
 export const formatMutualDate = (value) => {
   return parseDate(value) ? formatDate(value) : '';
 };

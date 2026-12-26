@@ -109,6 +109,10 @@ export const createMutualPayload = ({
         terms.instrumentType === 'PUBLIC_DEED'
           ? Number(terms.deedNumber)
           : null,
+      numero_libro:
+        terms.instrumentType === 'PUBLIC_DEED' && terms.protocolBookNumber
+          ? Number(terms.protocolBookNumber)
+          : null,
       numero_escritura_texto:
         terms.instrumentType === 'PUBLIC_DEED'
           ? toLegalNumber(terms.deedNumber)

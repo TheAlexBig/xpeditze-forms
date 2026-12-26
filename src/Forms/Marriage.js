@@ -116,7 +116,7 @@ export default function Marriage({
     recognizedChildren,
     details,
   };
-  const { autosave, resetAutosave } = useDraftAutosave({
+  const { autosave, resetAutosave, flushAutosave } = useDraftAutosave({
     state,
     recoveredDraft,
     hasData: hasMarriageDraftData,
@@ -180,6 +180,7 @@ export default function Marriage({
     setDetails(initialMarriageDetails());
     resetWorkflow();
     resetAutosave();
+    setMessage({ type: '', text: '' });
     setValidatedSteps([]);
   };
   const saveCommonPerson = async (values) => {
@@ -225,6 +226,7 @@ export default function Marriage({
       exitOpen={exitOpen}
       setExitOpen={setExitOpen}
       onDiscard={discard}
+      onExit={flushAutosave}
       onSelect={selectStep}
     >
       {activeStep === 0 && (

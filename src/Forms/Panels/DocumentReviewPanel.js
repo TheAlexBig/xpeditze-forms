@@ -1,13 +1,9 @@
-import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import ButtonGroup from '@mui/material/ButtonGroup';
 import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import LinearProgress from '@mui/material/LinearProgress';
-import Menu from '@mui/material/Menu';
-import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 
@@ -28,8 +24,6 @@ export default function DocumentReviewPanel({
   onGenerate,
   children,
 }) {
-  const [selected, setSelected] = useState(formats[0]);
-  const [anchor, setAnchor] = useState(null);
   return (
     <>
       <Box sx={{ mb: 2.5 }}>
@@ -85,24 +79,21 @@ export default function DocumentReviewPanel({
           <Button disabled={generating} onClick={onBack}>
             Volver
           </Button>
-          <ButtonGroup variant="contained" disabled={generating}>
-            <Button onClick={() => onGenerate(selected.format)}>
-              {generating && generatingFormat === selected.format && (
-                <CircularProgress color="inherit" size={18} sx={{ mr: 1 }} />
-              )}
-              Descargar {selected.label}
-            </Button>
+          {formats.map(({ format, label }) => (
             <Button
-              aria-controls={anchor ? 'download-format-menu' : undefined}
-              aria-expanded={anchor ? 'true' : undefined}
-              aria-haspopup="menu"
-              aria-label="Cambiar formato de descarga"
-              onClick={(event) => setAnchor(event.currentTarget)}
-              size="small"
+              key={format}
+              disabled={generating}
+              onClick={() => onGenerate(format)}
+              variant="contained"
+              startIcon={
+                generating && generatingFormat === format ? (
+                  <CircularProgress color="inherit" size={18} />
+                ) : null
+              }
             >
-              ▾
+              Descargar {label}
             </Button>
-          </ButtonGroup>
+          ))}
           {message?.type === 'success' && onCreateAnother && (
             <Button onClick={onCreateAnother} variant="outlined">
               Crear otro
@@ -110,25 +101,6 @@ export default function DocumentReviewPanel({
           )}
         </Stack>
       </Stack>
-      <Menu
-        anchorEl={anchor}
-        id="download-format-menu"
-        onClose={() => setAnchor(null)}
-        open={Boolean(anchor)}
-      >
-        {formats.map((format) => (
-          <MenuItem
-            key={format.format}
-            selected={selected.format === format.format}
-            onClick={() => {
-              setSelected(format);
-              setAnchor(null);
-            }}
-          >
-            Descargar {format.label}
-          </MenuItem>
-        ))}
-      </Menu>
     </>
   );
 }

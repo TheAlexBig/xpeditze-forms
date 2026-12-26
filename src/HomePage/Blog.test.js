@@ -13,17 +13,17 @@ const memoryStorage = () => {
 };
 
 describe('home workspace', () => {
-  it('lists saved drafts from most to least recent', () => {
+  it('finds saved drafts by document route', () => {
     const storage = memoryStorage();
     writeCarSaleDraft(storage, { vehicle: 'P123' }, '2026-11-22T10:00:00Z');
     writeMarriageDraft(storage, { party: 'Ana' }, '2026-11-23T10:00:00Z');
 
-    expect(
-      listSavedDrafts(storage).map(({ label, draft }) => [label, draft.savedAt])
-    ).toEqual([
-      ['Matrimonio', '2026-11-23T10:00:00Z'],
-      ['Compra venta de vehículos', '2026-11-22T10:00:00Z'],
-    ]);
+    const savedDrafts = listSavedDrafts(storage);
+    expect(savedDrafts.get('/matrimonio').savedAt).toBe('2026-11-23T10:00:00Z');
+    expect(savedDrafts.get('/compra-venta').savedAt).toBe(
+      '2026-11-22T10:00:00Z'
+    );
+    expect(savedDrafts.has('/mutuo')).toBe(false);
   });
 
   it('requests a backup when none is registered or it is over 30 days old', () => {

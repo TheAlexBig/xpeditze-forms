@@ -156,6 +156,7 @@ export function ReviewSection({
 }) {
   const headerId = `${id}-header`;
   const contentId = `${id}-content`;
+  const detailsLabel = expanded ? 'Ocultar detalles' : 'Ver detalles';
 
   return (
     <Box
@@ -180,7 +181,7 @@ export function ReviewSection({
         <ButtonBase
           aria-controls={contentId}
           aria-expanded={expanded}
-          aria-label={`${expanded ? 'Ocultar' : 'Revisar'} ${title}`}
+          aria-label={`${detailsLabel} de ${title}`}
           id={headerId}
           onClick={() => onSelect(id)}
           sx={{
@@ -190,12 +191,29 @@ export function ReviewSection({
             minWidth: 0,
             p: 0.5,
             textAlign: 'left',
+            '&:hover': { bgcolor: 'action.hover' },
+            '&.Mui-focusVisible': {
+              outline: '2px solid',
+              outlineColor: 'primary.main',
+            },
           }}
         >
-          <Stack
-            direction="row"
-            spacing={{ xs: 1, sm: 1.5 }}
-            sx={{ alignItems: 'center', minWidth: 0, width: '100%' }}
+          <Box
+            sx={{
+              alignItems: 'center',
+              columnGap: { xs: 1, sm: 1.5 },
+              display: 'grid',
+              gridTemplateAreas: {
+                xs: '"number heading" "number action"',
+                sm: '"number heading action"',
+              },
+              gridTemplateColumns: {
+                xs: 'auto minmax(0, 1fr)',
+                sm: 'auto minmax(0, 1fr) auto',
+              },
+              rowGap: 0.5,
+              width: '100%',
+            }}
           >
             <Box
               sx={{
@@ -204,7 +222,7 @@ export function ReviewSection({
                 borderRadius: 1,
                 color: '#ffffff',
                 display: 'flex',
-                flexShrink: 0,
+                gridArea: 'number',
                 fontSize: 13,
                 fontWeight: 800,
                 height: 34,
@@ -214,7 +232,7 @@ export function ReviewSection({
             >
               {number}
             </Box>
-            <Box sx={{ flex: 1, minWidth: 0 }}>
+            <Box sx={{ gridArea: 'heading', overflowWrap: 'anywhere' }}>
               <Typography component="h3" fontWeight={750} variant="h6">
                 {title}
               </Typography>
@@ -222,18 +240,31 @@ export function ReviewSection({
                 {summary || emptyReviewValue}
               </Typography>
             </Box>
-            <Typography
-              aria-hidden="true"
-              color="text.secondary"
+            <Stack
+              component="span"
+              direction="row"
+              spacing={0.5}
               sx={{
-                flexShrink: 0,
-                transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
-                transition: 'transform 150ms ease',
+                alignItems: 'center',
+                color: 'primary.main',
+                gridArea: 'action',
               }}
             >
-              ⌄
-            </Typography>
-          </Stack>
+              <Typography component="span" fontWeight={700} variant="body2">
+                {detailsLabel}
+              </Typography>
+              <Box
+                aria-hidden="true"
+                component="span"
+                sx={{
+                  transform: expanded ? 'rotate(180deg)' : 'none',
+                  transition: 'transform 150ms ease',
+                }}
+              >
+                ⌄
+              </Box>
+            </Stack>
+          </Box>
         </ButtonBase>
         <Button onClick={onEdit} size="small" type="button" variant="outlined">
           Editar

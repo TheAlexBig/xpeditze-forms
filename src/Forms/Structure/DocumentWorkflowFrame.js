@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Alert from '@mui/material/Alert';
 import Box from '@mui/material/Box';
 import Breadcrumbs from '@mui/material/Breadcrumbs';
@@ -13,6 +14,7 @@ import Stepper from '@mui/material/Stepper';
 import Typography from '@mui/material/Typography';
 import Header from '../../HomePage/Header';
 import ReturnDialog from '../Dialogs/ReturnDialog';
+import StartNewDocumentDialog from '../Dialogs/StartNewDocumentDialog';
 
 export default function DocumentWorkflowFrame({
   title,
@@ -26,11 +28,19 @@ export default function DocumentWorkflowFrame({
   exitOpen,
   setExitOpen,
   onDiscard,
+  onExit,
   onSelect,
-  headerActions,
   notice,
   children,
 }) {
+  const [startNewOpen, setStartNewOpen] = useState(false);
+  const [captureRevision, setCaptureRevision] = useState(0);
+  const startNew = () => {
+    onDiscard();
+    setCaptureRevision((revision) => revision + 1);
+    setStartNewOpen(false);
+  };
+
   const reviewStep = steps.length;
   const progress =
     activeStep === reviewStep
@@ -75,14 +85,10 @@ export default function DocumentWorkflowFrame({
                   color="inherit"
                   href="/"
                   underline="hover"
-                  onClick={
-                    keepsDraftOnExit
-                      ? (event) => {
-                          event.preventDefault();
-                          setExitOpen(true);
-                        }
-                      : undefined
-                  }
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setExitOpen(true);
+                  }}
                 >
                   Documentos
                 </Link>
@@ -95,7 +101,12 @@ export default function DocumentWorkflowFrame({
               </Typography>
             </Box>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1}>
-              {headerActions}
+              <Button
+                disabled={generating}
+                onClick={() => setStartNewOpen(true)}
+              >
+                Empezar de nuevo
+              </Button>
               <Button
                 color="inherit"
                 variant="outlined"
@@ -107,20 +118,18 @@ export default function DocumentWorkflowFrame({
           </Stack>
           <ReturnDialog
             open={exitOpen}
-            keepsDraft={keepsDraftOnExit}
             handleClose={() => setExitOpen(false)}
+            onExit={onExit}
+          />
+          <StartNewDocumentDialog
+            documentTitle={title}
+            onCancel={() => setStartNewOpen(false)}
+            onConfirm={startNew}
+            open={startNewOpen}
           />
           {notice}
           {autosave.recovered && (
-            <Alert
-              action={
-                <Button color="inherit" onClick={onDiscard} size="small">
-                  Descartar
-                </Button>
-              }
-              severity="info"
-              sx={{ mb: 2 }}
-            >
+            <Alert severity="info" sx={{ mb: 2 }}>
               Se recuperó borrador de {draftLabel}.
             </Alert>
           )}
@@ -226,7 +235,10 @@ export default function DocumentWorkflowFrame({
                 md: 9,
               }}
             >
-              <Box sx={{ minHeight: 560, pl: { md: 2 }, py: { xs: 1, md: 0 } }}>
+              <Box
+                key={captureRevision}
+                sx={{ minHeight: 560, pl: { md: 2 }, py: { xs: 1, md: 0 } }}
+              >
                 {children}
               </Box>
             </Grid>

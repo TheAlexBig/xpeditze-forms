@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export default function useDraftAutosave({
   state,
@@ -15,6 +15,14 @@ export default function useDraftAutosave({
   });
   const skipInitialSave = useRef(Boolean(recoveredDraft));
   const serializedState = JSON.stringify(state);
+  const persist = useCallback(
+    (snapshot) => {
+      const savedAt = new Date().toISOString();
+      writeDraft(window.localStorage, snapshot, savedAt);
+      return savedAt;
+    },
+    [writeDraft]
+  );
 
   useEffect(() => {
     if (skipInitialSave.current) {
@@ -29,15 +37,18 @@ export default function useDraftAutosave({
     }
     setAutosave((current) => ({ ...current, saving: true }));
     const timeout = window.setTimeout(() => {
-      const savedAt = new Date().toISOString();
-      writeDraft(window.localStorage, snapshot, savedAt);
+      const savedAt = persist(snapshot);
       setAutosave({ savedAt, recovered: false, saving: false });
     }, delay);
     return () => window.clearTimeout(timeout);
-  }, [clearDraft, delay, hasData, serializedState, writeDraft]);
+  }, [clearDraft, delay, hasData, persist, serializedState]);
 
   const resetAutosave = () =>
     setAutosave({ savedAt: null, recovered: false, saving: false });
 
-  return { autosave, resetAutosave };
+  const flushAutosave = () => {
+    if (autosave.saving && hasData(state)) persist(state);
+  };
+
+  return { autosave, resetAutosave, flushAutosave };
 }

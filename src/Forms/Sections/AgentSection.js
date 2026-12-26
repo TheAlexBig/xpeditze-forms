@@ -6,7 +6,6 @@ import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Chip from '@mui/material/Chip';
 import CircularProgress from '@mui/material/CircularProgress';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
@@ -38,6 +37,13 @@ const AgentSection = ({
   const [savedNotice, setSavedNotice] = useState('');
   const [editing, setEditing] = useState(null);
   const notaries = agentProps.data.filter(isNotary);
+  const selectedNotary = isNotary(agentProps.selected)
+    ? agentProps.selected
+    : null;
+  const preparer = agentProps.preparer
+    ? agentProps.data.find((agent) => agent.id === agentProps.preparer.id) ||
+      agentProps.preparer
+    : null;
 
   const saveAgent = async (values) => {
     const saved = editing
@@ -95,7 +101,7 @@ const AgentSection = ({
     <>
       <FormHeading
         title={title}
-        description="Seleccione al notario que autorizará el documento. Puede registrar quién lo preparó para su control interno."
+        description="Elija al notario que autorizará el documento."
       />
       <Stack
         direction={{ xs: 'column', sm: 'row' }}
@@ -107,7 +113,7 @@ const AgentSection = ({
         }}
       >
         <Typography color="text.secondary" fontWeight={650} variant="body2">
-          Notario responsable
+          Notario que autoriza (obligatorio)
         </Typography>
         <Button variant="outlined" onClick={() => setAdding(true)}>
           Agregar notario
@@ -126,27 +132,32 @@ const AgentSection = ({
       {agentProps.loading && (
         <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
           <CircularProgress size={20} />
-          <Typography color="text.secondary">
-            Cargando responsables...
-          </Typography>
+          <Typography color="text.secondary">Cargando notarios…</Typography>
         </Stack>
       )}
-      {!agentProps.loading && !agentProps.error && notaries.length === 0 && (
-        <Alert severity="info">
-          No hay notarios registrados. Agregue un notario para continuar.
-        </Alert>
-      )}
+      {!agentProps.loading &&
+        !agentProps.error &&
+        !selectedNotary &&
+        notaries.length === 0 && (
+          <Alert severity="info">
+            No hay notarios registrados. Agregue un notario para continuar.
+          </Alert>
+        )}
+      {selectedNotary &&
+        !notaries.some((agent) => agent.id === selectedNotary.id) && (
+          <Alert severity="success" sx={{ mb: 2 }}>
+            Notario seleccionado: {agentName(selectedNotary)}
+          </Alert>
+        )}
       <Stack spacing={1.5}>
-        {notaries.map((agent, index) => (
+        {notaries.map((agent) => (
           <Box
             key={agent.id}
             sx={{
               bgcolor:
-                agentProps.selected?.id === agent.id
+                selectedNotary?.id === agent.id
                   ? '#e7f3ed'
-                  : index % 2
-                    ? '#f8faf7'
-                    : 'background.paper',
+                  : 'background.paper',
               border: '1px solid',
               borderColor: 'divider',
               borderRadius: 1,
@@ -157,77 +168,60 @@ const AgentSection = ({
             }}
           >
             <ButtonBase
-              aria-pressed={agentProps.selected?.id === agent.id}
+              aria-pressed={selectedNotary?.id === agent.id}
               onClick={() => {
                 agentProps.save(agent);
                 setSavedNotice('');
               }}
               sx={{
-                display: 'block',
+                display: 'flex',
+                alignItems: { xs: 'flex-start', sm: 'center' },
+                flexDirection: { xs: 'column', sm: 'row' },
                 flex: 1,
+                gap: 1.5,
+                justifyContent: 'space-between',
                 px: 2,
                 py: 2,
                 textAlign: 'left',
                 '&:hover': { bgcolor: '#e7f3ed' },
+                '&.Mui-focusVisible': {
+                  outline: '2px solid',
+                  outlineColor: 'primary.main',
+                  outlineOffset: -2,
+                },
               }}
             >
-              <Grid container spacing={2} sx={{ alignItems: 'center' }}>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 'auto',
-                  }}
-                >
-                  <Box
-                    sx={{
-                      alignItems: 'center',
-                      bgcolor: '#17695d',
-                      borderRadius: 1,
-                      color: 'white',
-                      display: 'flex',
-                      fontWeight: 800,
-                      height: 36,
-                      justifyContent: 'center',
-                      width: 36,
-                    }}
-                  >
-                    {index + 1}
-                  </Box>
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 'grow',
-                  }}
-                >
-                  <Stack
-                    direction="row"
-                    sx={{ flexWrap: 'wrap', gap: 1, mb: 0.5 }}
-                  >
-                    <Chip label={agent.rol || 'Notario'} size="small" />
-                    {agent.carnet && (
-                      <Chip label={`Carnet ${agent.carnet}`} size="small" />
-                    )}
-                  </Stack>
-                  <Typography fontWeight={700}>{agentName(agent)}</Typography>
-                  <Typography color="text.secondary" variant="body2">
-                    Distrito de {agent.distrito || 'No especificado'},{' '}
-                    {agent.municipio || 'No especificado'}
-                  </Typography>
-                </Grid>
-                <Grid
-                  size={{
-                    xs: 12,
-                    sm: 'auto',
-                  }}
-                >
-                  <Typography color="primary.main" fontWeight={650}>
-                    {agentProps.selected?.id === agent.id
-                      ? 'Notario seleccionado'
-                      : 'Seleccionar como notario'}
-                  </Typography>
-                </Grid>
-              </Grid>
+              <Box>
+                <Typography fontWeight={700}>{agentName(agent)}</Typography>
+                <Typography color="text.secondary" variant="body2">
+                  Distrito de {agent.distrito || 'No especificado'},{' '}
+                  {agent.municipio || 'No especificado'}
+                </Typography>
+                {agent.carnet && (
+                  <Chip
+                    label={`Carnet ${agent.carnet}`}
+                    size="small"
+                    sx={{ mt: 0.5 }}
+                  />
+                )}
+              </Box>
+              <Box
+                component="span"
+                sx={{
+                  border: '1px solid',
+                  borderColor: 'primary.main',
+                  borderRadius: 1,
+                  color: 'primary.main',
+                  typography: 'body2',
+                  fontWeight: 700,
+                  px: 1.5,
+                  py: 0.75,
+                }}
+              >
+                {selectedNotary?.id === agent.id
+                  ? 'Notario seleccionado'
+                  : 'Seleccionar notario'}
+              </Box>
             </ButtonBase>
             <Button
               onClick={() => {
@@ -248,50 +242,55 @@ const AgentSection = ({
           </Box>
         ))}
       </Stack>
-      <Box sx={{ mt: 3 }}>
-        <Typography component="h2" fontWeight={700} sx={{ mb: 1 }}>
-          Preparado por (opcional)
-        </Typography>
-        <Autocomplete
-          openOnFocus
-          loading={agentProps.loading}
-          loadingText="Buscando personas registradas…"
-          noOptionsText={
-            agentProps.error
-              ? 'No se pudo cargar la lista.'
-              : 'No se encontraron personas registradas.'
-          }
-          options={agentProps.data}
-          value={
-            agentProps.data.find(
-              (agent) => agent.id === agentProps.preparer?.id
-            ) || null
-          }
-          getOptionLabel={(agent) => `${agentName(agent)} — ${agent.rol}`}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          onChange={(_, value) => agentProps.savePreparer(value)}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              label="Buscar a quien preparó el documento"
-              helperText={
-                !agentProps.loading &&
-                !agentProps.error &&
-                !agentProps.data.length
-                  ? 'No hay personas registradas. Puede dejar este campo vacío.'
-                  : 'Busque por nombre. Este dato es de control interno.'
-              }
-              size="small"
-            />
-          )}
-        />
-      </Box>
-      <Stack alignItems="flex-end" sx={{ mt: 3 }}>
-        <Button
-          disabled={!isNotary(agentProps.selected)}
-          onClick={click}
-          variant="contained"
-        >
+      {selectedNotary && (
+        <Box sx={{ mt: 3 }}>
+          <Typography component="h2" fontWeight={700} sx={{ mb: 1 }}>
+            Preparado por (opcional)
+          </Typography>
+          <Autocomplete
+            autoHighlight
+            clearOnBlur={false}
+            clearText="Quitar preparador"
+            openOnFocus
+            loading={agentProps.loading}
+            loadingText="Cargando personas registradas…"
+            noOptionsText={
+              agentProps.error
+                ? 'No se pudo cargar la lista.'
+                : 'No se encontraron personas con ese nombre.'
+            }
+            options={agentProps.data}
+            value={preparer}
+            getOptionKey={(agent) => agent.id}
+            getOptionLabel={(agent) => `${agentName(agent)} — ${agent.rol}`}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            onChange={(_, value) => agentProps.savePreparer(value)}
+            renderValue={(agent, getItemProps) => (
+              <Chip
+                {...getItemProps()}
+                color="primary"
+                label={agentName(agent)}
+                size="small"
+              />
+            )}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                label="Buscar a quien preparó el documento"
+                helperText="Escriba el nombre y elija una persona de la lista. Puede continuar sin llenar este campo."
+                size="small"
+              />
+            )}
+          />
+        </Box>
+      )}
+      <Stack alignItems="flex-end" spacing={1} sx={{ mt: 3 }}>
+        {!selectedNotary && (
+          <Typography color="text.secondary" variant="body2">
+            Seleccione un notario para continuar.
+          </Typography>
+        )}
+        <Button disabled={!selectedNotary} onClick={click} variant="contained">
           {nextLabel}
         </Button>
       </Stack>

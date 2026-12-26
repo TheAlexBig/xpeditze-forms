@@ -204,14 +204,9 @@ export function useCarSaleFormState() {
     setActiveDraft(historyItem);
   };
 
-  const clearHistoryDraft = () => {
-    resetCapture();
-    setState(initialCarSaleState);
-    setActiveDraft(null);
-  };
-
   const discardAutosavedDraft = () => {
-    clearCarSaleDraft(window.localStorage);
+    latest.current = null;
+    flushDraft();
     resetCapture();
     setState(initialCarSaleState);
     setActiveDraft(null);
@@ -235,8 +230,8 @@ export function useCarSaleFormState() {
     saveVehicle,
     saveDetails,
     loadHistoryDraft,
-    clearHistoryDraft,
     autosave,
+    hasDraft,
     discardAutosavedDraft,
   };
 }

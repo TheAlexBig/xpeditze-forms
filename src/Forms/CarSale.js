@@ -1,6 +1,5 @@
 import { useLayoutEffect, useState } from 'react';
 import Alert from '@mui/material/Alert';
-import Button from '@mui/material/Button';
 import { CAR_SALE_STEPS as steps, getStepContent } from './Steps/CarSaleSteps';
 import CarSaleReviewPanel from './Panels/CarSaleReviewPanel';
 import DocumentWorkflowFrame from './Structure/DocumentWorkflowFrame';
@@ -20,7 +19,7 @@ export default function CarSale({
   discardAutosavedDraft = () => {},
   generateDocument,
   validateDocument = () => '',
-  historyProps = { activeDraft: null, clearDraft: () => {} },
+  historyProps = { activeDraft: null },
 }) {
   const [generating, setGenerating] = useState(false);
   const [generatingFormat, setGeneratingFormat] = useState('');
@@ -98,21 +97,6 @@ export default function CarSale({
       setExitOpen={setExitOpen}
       onDiscard={discardAutosavedDraft}
       onSelect={workflow.selectStep}
-      headerActions={
-        historyProps.activeDraft ? (
-          <Button
-            variant="outlined"
-            onClick={() => {
-              historyProps.clearDraft();
-              setGenerated(false);
-              setGenerationError('');
-              workflow.resetWorkflow();
-            }}
-          >
-            Cerrar borrador
-          </Button>
-        ) : null
-      }
       notice={
         historyProps.activeDraft ? (
           <Alert severity="info" sx={{ mb: 2 }}>

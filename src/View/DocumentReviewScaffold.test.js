@@ -47,6 +47,11 @@ describe('review information groups', () => {
               },
             ],
           },
+          {
+            title: 'Testigos',
+            step: 2,
+            values: [['Nombre', 'Rosa Prueba']],
+          },
         ]}
         onEdit={() => {}}
       />
@@ -55,5 +60,8 @@ describe('review information groups', () => {
     expect(markup).toContain('Identidad');
     expect(markup).toContain('Nombre completo');
     expect(markup).toContain('Ana Prueba');
+    expect(markup).toContain('>Ocultar detalles</span>');
+    expect(markup).toContain('>Ver detalles</span>');
+    expect(markup).toContain('aria-label="Ver detalles de Testigos"');
   });
 });

@@ -20,10 +20,8 @@ import {
   ProgressiveFieldGroup,
 } from './FormScaffold';
 import DateField from './DateField';
-import PersonCoreGroups, {
-  DUI_IDENTITY_TYPE,
-  SavedPersonSearch,
-} from './PersonCoreGroups';
+import PersonCoreGroups, { DUI_IDENTITY_TYPE } from './PersonCoreGroups';
+import SavedPersonSearch from './SavedPersonSearch';
 
 const update = (setValues, name) => (event) => {
   const value =

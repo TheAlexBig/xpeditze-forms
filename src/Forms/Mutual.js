@@ -162,7 +162,7 @@ export default function Mutual({
     pledgedVehicle,
     terms,
   };
-  const { autosave, resetAutosave } = useDraftAutosave({
+  const { autosave, resetAutosave, flushAutosave } = useDraftAutosave({
     state: draftState,
     recoveredDraft,
     hasData: hasDraftData,
@@ -185,6 +185,7 @@ export default function Mutual({
     });
     resetWorkflow();
     resetAutosave();
+    setMessage({ type: '', text: '' });
   };
   const saveParty = (setter) => async (values) => {
     const saved = await savePerson(values);
@@ -240,6 +241,7 @@ export default function Mutual({
       exitOpen={exitOpen}
       setExitOpen={setExitOpen}
       onDiscard={discardDraft}
+      onExit={flushAutosave}
       onSelect={selectStep}
     >
       {activeStep === 0 && (

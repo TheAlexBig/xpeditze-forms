@@ -8,11 +8,11 @@ import MenuItem from '@mui/material/MenuItem';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import TextField from '@mui/material/TextField';
-import Typography from '@mui/material/Typography';
 import { DataTerritorialDivision } from '../../Data/DataTerritorialDivision';
-import { formatDui, normalizeDui } from '../PersonMemory';
+import { formatDui } from '../PersonMemory';
 import DateField from './DateField';
 import { ProgressiveFieldGroup } from './FormScaffold';
+import SavedPersonSearch from './SavedPersonSearch';
 
 export const DUI_IDENTITY_TYPE = 'Documento Único de Identidad';
 const ALTERNATIVE_IDENTITY_TYPES = ['Pasaporte', 'Carné de residente'];
@@ -31,57 +31,11 @@ export const formatIdentityDocument = (
     ? formatDui(value)
     : value;
 
-const personLabel = (person) =>
-  [
-    [person.nombre, person.apellido].filter(Boolean).join(' '),
-    person.documento,
-    person.oficio,
-  ]
-    .filter(Boolean)
-    .join(' / ');
-
 const complete = (values, fields) =>
   fields.every((field) => {
     const value = values[field];
     return value !== undefined && value !== null && String(value).trim() !== '';
   });
-
-export function SavedPersonSearch({ people, onLoad }) {
-  return (
-    <Autocomplete
-      options={people}
-      noOptionsText="No se encontraron personas"
-      getOptionLabel={personLabel}
-      isOptionEqualToValue={(option, value) =>
-        normalizeDui(option.documento) === normalizeDui(value.documento)
-      }
-      onChange={(_, person) => {
-        if (person) onLoad(person);
-      }}
-      renderOption={(props, person) => (
-        <Box component="li" {...props} key={normalizeDui(person.documento)}>
-          <Box sx={{ minWidth: 0 }}>
-            <Typography fontWeight={650} variant="body2">
-              {[person.nombre, person.apellido].filter(Boolean).join(' ')}
-            </Typography>
-            <Typography color="text.secondary" variant="caption">
-              {person.documento} / {person.oficio}
-            </Typography>
-          </Box>
-        </Box>
-      )}
-      renderInput={(params) => (
-        <TextField
-          {...params}
-          fullWidth
-          label="Buscar persona guardada"
-          helperText="Busque por nombre, DUI u oficio, o complete los datos debajo."
-          size="small"
-        />
-      )}
-    />
-  );
-}
 
 export default function PersonCoreGroups({
   values,

@@ -277,7 +277,6 @@ const App = () => {
                     validateDocument={() => validateCarSaleState(state)}
                     historyProps={{
                       activeDraft: form.activeDraft,
-                      clearDraft: form.clearHistoryDraft,
                     }}
                   />
                 }
@@ -305,6 +304,8 @@ const App = () => {
                     historyProps={historyProps}
                     lastBackupAt={maintenanceTools.lastBackupAt}
                     loadDraft={form.loadHistoryDraft}
+                    hasCarSaleDraft={form.hasDraft}
+                    discardCarSaleDraft={form.discardAutosavedDraft}
                   />
                 }
               />

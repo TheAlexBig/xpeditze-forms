@@ -216,7 +216,7 @@ const PersonStructure = ({
             id="representation"
             title="Calidad en que firma"
             description="Indique si firma en carácter propio o en representación de una sociedad."
-            accent="#17695d"
+            accent="primary.main"
             complete={
               values.actua_por_sociedad === false ||
               (values.actua_por_sociedad === true &&

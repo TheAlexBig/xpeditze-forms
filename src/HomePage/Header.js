@@ -1,3 +1,4 @@
+import { churchWorkflows } from '../Forms/ChurchDraftStorage';
 import React from 'react';
 import PropTypes from 'prop-types';
 import AppBar from '@mui/material/AppBar';
@@ -11,7 +12,13 @@ import packageInfo from '../../package.json';
 export default function Header(props) {
   const { title } = props;
   const location = useLocation();
-  const documentRoutes = ['/', '/compra-venta', '/mutuo', '/matrimonio'];
+  const documentRoutes = [
+    '/',
+    '/compra-venta',
+    '/mutuo',
+    '/matrimonio',
+    ...Object.values(churchWorkflows).map(({ to }) => to),
+  ];
 
   return (
     <AppBar

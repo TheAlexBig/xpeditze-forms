@@ -7,7 +7,6 @@ import Chip from '@mui/material/Chip';
 import Grid from '@mui/material/Grid';
 import MenuItem from '@mui/material/MenuItem';
 import Paper from '@mui/material/Paper';
-import Stack from '@mui/material/Stack';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -16,13 +15,16 @@ import TableHead from '@mui/material/TableHead';
 import TablePagination from '@mui/material/TablePagination';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
-import { EmptyState, SectionHeader } from '../Forms/Structure/FormScaffold';
+import EmptyState from '../Design/EmptyState';
+import SectionHeader from '../Design/SectionHeader';
 import { formatDateTime } from '../Functions/DateFormat';
 import DateField from '../Forms/Structure/DateField';
 import {
   DOCUMENT_TYPE_OPTIONS,
   presentDocumentHistory,
 } from './DocumentHistoryPresentation';
+
+import DocumentHistoryActions from './DocumentHistoryActions';
 
 const localDateKey = (value) => {
   const date = new Date(value);
@@ -226,38 +228,15 @@ const HistoryPanel = ({ historyProps, onLoad }) => {
                         </Typography>
                       </TableCell>
                       <TableCell align="right" sx={{ minWidth: 265 }}>
-                        <Stack
-                          direction="row"
-                          spacing={0.5}
-                          sx={{ justifyContent: 'flex-end' }}
+                        <Box
+                          sx={{ display: 'flex', justifyContent: 'flex-end' }}
                         >
-                          <Button
-                            disabled={
-                              !Object.keys(historyItem.draft || {}).length
-                            }
-                            onClick={() => onLoad(historyItem)}
-                            size="small"
-                            variant="outlined"
-                          >
-                            Usar como base
-                          </Button>
-                          <Button
-                            onClick={() =>
-                              historyProps.download(historyItem, 'docx')
-                            }
-                            size="small"
-                          >
-                            Word
-                          </Button>
-                          <Button
-                            onClick={() =>
-                              historyProps.download(historyItem, 'pdf')
-                            }
-                            size="small"
-                          >
-                            PDF
-                          </Button>
-                        </Stack>
+                          <DocumentHistoryActions
+                            item={historyItem}
+                            onLoad={onLoad}
+                            onDownload={historyProps.download}
+                          />
+                        </Box>
                       </TableCell>
                     </TableRow>
                   );

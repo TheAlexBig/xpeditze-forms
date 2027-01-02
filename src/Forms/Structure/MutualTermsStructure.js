@@ -660,7 +660,7 @@ export default function MutualTermsStructure({
             <ProgressiveFieldGroup
               id="interest"
               title="Intereses y destino"
-              accent="#8a6540"
+              accent="accent.bronze"
               complete={fieldsAreComplete(values, [
                 'fundsPurpose',
                 ...(values.allowsEarlyPayments ? ['earlyPaymentTerms'] : []),
@@ -775,7 +775,7 @@ export default function MutualTermsStructure({
             <ProgressiveFieldGroup
               id="instrument"
               title="Formalización del mutuo"
-              accent="#2f7c70"
+              accent="accent.teal"
               complete={fieldsAreComplete(
                 values,
                 values.instrumentType === 'PUBLIC_DEED'
@@ -900,7 +900,7 @@ export default function MutualTermsStructure({
             <ProgressiveFieldGroup
               id="guarantee"
               title="Garantía"
-              accent="#52766e"
+              accent="accent.sage"
               complete={
                 fieldsAreComplete(values, ['guaranteeType']) &&
                 (!['MOVABLE', 'MORTGAGE'].includes(values.guaranteeType) ||
@@ -1019,7 +1019,7 @@ export default function MutualTermsStructure({
               id="signing"
               title="Lugar y hora de firma"
               description="Seleccione municipio y distrito según la reorganización territorial vigente."
-              accent="#2f7c70"
+              accent="accent.teal"
               complete={fieldsAreComplete(values, [
                 'signingState',
                 'signingMunicipality',
@@ -1155,7 +1155,7 @@ export default function MutualTermsStructure({
               id="knowledge"
               title="Identificación ante notario"
               description="Indique si el notario conoce personalmente a cada compareciente."
-              accent="#8a6540"
+              accent="accent.bronze"
               complete={fieldsAreComplete(values, [
                 'identifiesDebtor',
                 'identifiesCreditor',

@@ -139,6 +139,24 @@ export async function downloadMarriageDocument(
   await downloadBlob(response);
 }
 
+export async function downloadChurchDocument(payload, draft, output, format) {
+  const response = await fetch(
+    apiUrl + '/api/v1/documents/church/history' + formatQuery(format),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ documento: payload, borrador: draft, output }),
+    }
+  );
+  if (!response.ok) {
+    const error = await response.json().catch(() => ({}));
+    throw new Error(
+      responseErrorMessage(error, 'No se pudo generar el documento de iglesia.')
+    );
+  }
+  await downloadBlob(response);
+}
+
 export async function listDocumentHistory() {
   const response = await fetch(`${apiUrl}/api/v1/documents/history`);
   if (!response.ok) {

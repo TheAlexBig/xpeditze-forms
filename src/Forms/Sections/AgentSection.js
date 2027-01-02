@@ -156,7 +156,7 @@ const AgentSection = ({
             sx={{
               bgcolor:
                 selectedNotary?.id === agent.id
-                  ? '#e7f3ed'
+                  ? 'background.selection'
                   : 'background.paper',
               border: '1px solid',
               borderColor: 'divider',
@@ -183,7 +183,7 @@ const AgentSection = ({
                 px: 2,
                 py: 2,
                 textAlign: 'left',
-                '&:hover': { bgcolor: '#e7f3ed' },
+                '&:hover': { bgcolor: 'background.selection' },
                 '&.Mui-focusVisible': {
                   outline: '2px solid',
                   outlineColor: 'primary.main',

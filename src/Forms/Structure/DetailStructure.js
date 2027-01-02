@@ -112,7 +112,7 @@ const DetailStructure = ({
           <ProgressiveFieldGroup
             id="conditions"
             title="Condiciones de la venta"
-            accent="#52766e"
+            accent="accent.sage"
             complete={fieldsAreComplete(values, ['precio', 'calidad_de'])}
             errorCount={countFieldErrors(
               errors,
@@ -173,7 +173,7 @@ const DetailStructure = ({
             id="signing"
             title="Lugar y momento de firma"
             description="Seleccione municipio y distrito según la reorganización territorial vigente."
-            accent="#2f7c70"
+            accent="accent.teal"
             complete={fieldsAreComplete(values, signingFields)}
             errorCount={countFieldErrors(
               errors,
@@ -339,7 +339,7 @@ const DetailStructure = ({
             id="knowledge"
             title="Identificación ante el notario"
             description="Responda si el notario conoce personalmente al vendedor y al comprador."
-            accent="#17695d"
+            accent="primary.main"
             complete={fieldsAreComplete(values, [
               'identifica_vendedor',
               'identifica_comprador',

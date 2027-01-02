@@ -6,7 +6,6 @@ import '@fontsource/dm-sans/latin-600.css';
 import '@fontsource/dm-sans/latin-700.css';
 import '@fontsource/libre-franklin/latin-600.css';
 import '@fontsource/libre-franklin/latin-700.css';
-import './index.css';
 import './Forms/Validations/SpanishValidationMessages';
 import App from './App';
 

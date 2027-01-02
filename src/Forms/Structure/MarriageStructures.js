@@ -727,7 +727,7 @@ export function MarriagePartyStructure({
         id="civil"
         title="Datos civiles"
         description="Complete los datos que forman parte del expediente matrimonial."
-        accent="#52766e"
+        accent="accent.sage"
         expanded={activeGroup === 'civil'}
         onSelect={setActiveGroup}
         errorCount={prefixErrorCount(errors, [

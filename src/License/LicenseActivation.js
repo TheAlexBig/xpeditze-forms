@@ -69,7 +69,7 @@ export default function LicenseActivation({
             </Box>
             <Box
               sx={{
-                bgcolor: '#f4f8f5',
+                bgcolor: 'background.subtle',
                 border: '1px solid',
                 borderColor: 'divider',
                 p: 2,

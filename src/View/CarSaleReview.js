@@ -69,7 +69,7 @@ const CarSaleReview = ({ data, onEdit }) => {
   const sections = [
     {
       title: 'Responsables',
-      accent: '#17695d',
+      accent: 'primary.main',
       summary: fullName(data.agente_juridico),
       step: 0,
       values: [
@@ -80,21 +80,21 @@ const CarSaleReview = ({ data, onEdit }) => {
     },
     {
       title: 'Vendedor',
-      accent: '#8a6540',
+      accent: 'accent.bronze',
       summary: `${partyName(data.vendedor)} · ${data.vendedor.documento || emptyValue}`,
       step: 1,
       groups: personGroups(data.vendedor),
     },
     {
       title: 'Comprador',
-      accent: '#2f7c70',
+      accent: 'accent.teal',
       summary: `${partyName(data.comprador)} · ${data.comprador.documento || emptyValue}`,
       step: 2,
       groups: personGroups(data.comprador),
     },
     {
       title: 'Vehículo',
-      accent: '#b37d24',
+      accent: 'accent.ochre',
       summary: `${data.vehiculo.placa || emptyValue} · ${vehicleTitle}`,
       step: 3,
       groups: [
@@ -133,7 +133,7 @@ const CarSaleReview = ({ data, onEdit }) => {
     },
     {
       title: 'Firma y venta',
-      accent: '#52766e',
+      accent: 'accent.sage',
       summary: `${data.documento.precio || emptyValue} dólares`,
       step: 4,
       groups: [

@@ -87,6 +87,11 @@ contains the premarital act, marriage deed, and internal registration-control
 sheet. Marriage records also appear in global history and can be reused as the
 base for a new draft.
 
+## Design
+
+The [Xpeditze design line](DESIGN.md) documents shared tokens, components, and
+the frontend duplication audit.
+
 ## Tests
 
 ```bash

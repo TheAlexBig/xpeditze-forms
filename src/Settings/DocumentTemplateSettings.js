@@ -12,11 +12,9 @@ import MenuItem from '@mui/material/MenuItem';
 import Stack from '@mui/material/Stack';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import {
-  EmptyState,
-  SectionHeader,
-  SurfaceRow,
-} from '../Forms/Structure/FormScaffold';
+import EmptyState from '../Design/EmptyState';
+import SectionHeader from '../Design/SectionHeader';
+import SurfaceRow from '../Design/SurfaceRow';
 import { useDocumentTemplates } from '../Hooks/useDocumentTemplates';
 
 const TemplatePreview = ({ content }) => (
@@ -91,6 +89,7 @@ const TEMPLATE_DOCUMENTS = [
   { id: 'car-sale', label: 'Compraventa de vehículo' },
   { id: 'mutual', label: 'Mutuo' },
   { id: 'marriage', label: 'Matrimonio' },
+  { id: 'church', label: 'Iglesias' },
 ];
 
 const DocumentTemplateSettings = () => {

@@ -14,20 +14,17 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
-import {
-  EmptyState,
-  SectionHeader,
-  SurfaceRow,
-} from '../Forms/Structure/FormScaffold';
+import EmptyState from '../Design/EmptyState';
+import SectionHeader from '../Design/SectionHeader';
+import SurfaceRow from '../Design/SurfaceRow';
+import { outlinedSurface } from '../Design/surfaces';
 import AgentStructure from '../Forms/Structure/AgentStructure';
 import DateField from '../Forms/Structure/DateField';
 
 const SettingsCard = ({ children, sx = {} }) => (
   <Box
     sx={{
-      border: '1px solid',
-      borderColor: 'divider',
-      borderRadius: 2,
+      ...outlinedSurface,
       height: '100%',
       p: { xs: 2, md: 2.5 },
       ...sx,
@@ -531,9 +528,7 @@ const SettingsPanel = ({ settingsProps }) => {
       <Box
         sx={{
           bgcolor: 'action.hover',
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: 2,
+          ...outlinedSurface,
           mb: 3,
           px: 1,
           pt: 0.5,

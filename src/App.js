@@ -1,3 +1,4 @@
+import { churchWorkflows } from './Forms/ChurchDraftStorage';
 import { lazy, Suspense, useMemo } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Box from '@mui/material/Box';
@@ -12,6 +13,7 @@ import {
   downloadCarSaleDocument,
   downloadMutualDocument,
   downloadMarriageDocument,
+  downloadChurchDocument,
 } from './Api/DocumentsApi';
 import { useAgents } from './Hooks/useAgents';
 import { useCarSaleFormState } from './Hooks/useCarSaleFormState';
@@ -29,6 +31,7 @@ const Blog = lazy(() => import('./HomePage/Blog'));
 const CarSale = lazy(() => import('./Forms/CarSale'));
 const Mutual = lazy(() => import('./Forms/Mutual'));
 const Marriage = lazy(() => import('./Forms/Marriage'));
+const Church = lazy(() => import('./Forms/Church'));
 const HistoryPage = lazy(() => import('./View/HistoryPage'));
 const SettingsPage = lazy(() => import('./View/SettingsPage'));
 
@@ -167,6 +170,41 @@ const App = () => {
             }
           >
             <Routes>
+              {Object.values(churchWorkflows).map((workflow) => (
+                <Route
+                  key={workflow.mode}
+                  path={workflow.to}
+                  element={
+                    <Church
+                      key={workflow.mode}
+                      workflow={workflow}
+                      agents={{
+                        data: agentsMemory.agents,
+                        loading: agentsMemory.agentsLoading,
+                        error: agentsMemory.agentError,
+                        create: agentsMemory.saveAgent,
+                        update: agentsMemory.editAgent,
+                        remove: agentsMemory.removeAgent,
+                      }}
+                      people={peopleMemory.savedPeople}
+                      generateDocument={async (
+                        payload,
+                        draft,
+                        output,
+                        format
+                      ) => {
+                        await downloadChurchDocument(
+                          payload,
+                          draft,
+                          output,
+                          format
+                        );
+                        await history.refreshDocumentHistory();
+                      }}
+                    />
+                  }
+                />
+              ))}
               <Route
                 exact
                 path="/matrimonio"

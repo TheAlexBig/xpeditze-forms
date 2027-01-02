@@ -1,4 +1,3 @@
-import Autocomplete from '@mui/material/Autocomplete';
 import Box from '@mui/material/Box';
 import FormControl from '@mui/material/FormControl';
 import FormControlLabel from '@mui/material/FormControlLabel';
@@ -8,11 +7,15 @@ import MenuItem from '@mui/material/MenuItem';
 import Radio from '@mui/material/Radio';
 import RadioGroup from '@mui/material/RadioGroup';
 import TextField from '@mui/material/TextField';
-import { DataTerritorialDivision } from '../../Data/DataTerritorialDivision';
 import { formatDui } from '../PersonMemory';
 import DateField from './DateField';
 import { ProgressiveFieldGroup } from './FormScaffold';
 import SavedPersonSearch from './SavedPersonSearch';
+import {
+  PersonDocumentField,
+  PersonOccupationField,
+  PersonTerritoryFields,
+} from './PersonFields';
 
 export const DUI_IDENTITY_TYPE = 'Documento Único de Identidad';
 const ALTERNATIVE_IDENTITY_TYPES = ['Pasaporte', 'Carné de residente'];
@@ -57,14 +60,11 @@ export default function PersonCoreGroups({
   const alternativeSelection = ALTERNATIVE_IDENTITY_TYPES.includes(identityType)
     ? identityType
     : 'OTHER';
-  const municipalities = Object.keys(
-    DataTerritorialDivision[values.departamento] || {}
-  );
-  const districts =
-    DataTerritorialDivision[values.departamento]?.[values.municipio] || [];
-  const occupationOptions = occupations.length
-    ? occupations
-    : [...new Set(people.map((person) => person.oficio).filter(Boolean))];
+  const territoryNames = {
+    department: 'departamento',
+    municipality: 'municipio',
+    district: 'domicilio',
+  };
   const errorCount = (fields) =>
     fields.filter((field) => Boolean(getError(field))).length;
   const fieldProps = (name) => ({
@@ -246,90 +246,30 @@ export default function PersonCoreGroups({
             </>
           )}
           <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
+            <PersonDocumentField
               {...fieldProps('documento')}
-              label={
-                usesDui
-                  ? 'DUI'
-                  : `Número de ${identityType || 'identificación'}`
-              }
+              usesDui={usesDui}
+              identityType={identityType}
               onBlur={onBlur}
-              onChange={(event) =>
-                onChange(
-                  'documento',
-                  formatIdentityDocument(
-                    event.target.value,
-                    identityType,
-                    allowAlternativeIdentity
-                  )
-                )
-              }
-              placeholder={usesDui ? '00000000-0' : ''}
-              required
-              slotProps={{
-                htmlInput: usesDui
-                  ? { inputMode: 'numeric', maxLength: 10 }
-                  : undefined,
-              }}
+              onChange={(value) => onChange('documento', value)}
             />
           </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              {...fieldProps('departamento')}
-              label="Departamento"
-              onBlur={onBlur}
-              onChange={(event) => {
-                onChange('departamento', event.target.value);
-                onChange('municipio', '');
-                onChange('domicilio', '');
-              }}
-              required
-              select
-            >
-              {Object.keys(DataTerritorialDivision).map((option) => (
-                <MenuItem value={option} key={option}>
-                  {option}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              {...fieldProps('municipio')}
-              disabled={!values.departamento}
-              label="Municipio"
-              onBlur={onBlur}
-              onChange={(event) => {
-                onChange('municipio', event.target.value);
-                onChange('domicilio', '');
-              }}
-              required
-              select
-            >
-              {municipalities.map((option) => (
-                <MenuItem value={option} key={option}>
-                  {option}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
-          <Grid size={{ xs: 12, sm: 6 }}>
-            <TextField
-              {...fieldProps('domicilio')}
-              disabled={!values.municipio}
-              label="Distrito"
-              onBlur={onBlur}
-              onChange={(event) => onChange('domicilio', event.target.value)}
-              required
-              select
-            >
-              {districts.map((option) => (
-                <MenuItem value={option} key={option}>
-                  {option}
-                </MenuItem>
-              ))}
-            </TextField>
-          </Grid>
+          <PersonTerritoryFields
+            place={{
+              department: values.departamento,
+              municipality: values.municipio,
+              district: values.domicilio,
+            }}
+            fieldProps={(field) => ({
+              ...fieldProps(territoryNames[field]),
+              onBlur,
+            })}
+            onChange={(field, value) => {
+              onChange(territoryNames[field], value);
+              if (field === 'department') onChange('municipio', '');
+              if (field !== 'district') onChange('domicilio', '');
+            }}
+          />
         </Grid>
       </ProgressiveFieldGroup>
 
@@ -342,26 +282,15 @@ export default function PersonCoreGroups({
         expanded={activeGroup === 'activity'}
         onSelect={onSelectGroup}
       >
-        <Autocomplete
-          freeSolo
-          inputValue={values.oficio || ''}
-          onChange={(event, newValue) => onChange('oficio', newValue || '')}
-          onInputChange={(event, newInputValue) =>
-            onChange('oficio', newInputValue)
-          }
-          options={occupationOptions}
-          renderInput={(params) => (
-            <TextField
-              {...params}
-              error={Boolean(getError('oficio'))}
-              fullWidth
-              helperText={getError('oficio')}
-              label="Oficio o profesión"
-              name="oficio"
-              onBlur={onBlur}
-              required
-            />
-          )}
+        <PersonOccupationField
+          value={values.oficio}
+          people={people}
+          occupations={occupations}
+          error={Boolean(getError('oficio'))}
+          helperText={getError('oficio')}
+          name="oficio"
+          onBlur={onBlur}
+          onChange={(value) => onChange('oficio', value)}
         />
       </ProgressiveFieldGroup>
     </>

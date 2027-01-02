@@ -154,6 +154,15 @@ const presenters = {
   'car-sale': carSalePresentation,
   mutual: mutualPresentation,
   marriage: marriagePresentation,
+  church: (item) => {
+    const church =
+      item.churchArtifact?.request?.name || item.draft?.church?.name;
+    return {
+      title: item.title || 'Expediente de iglesia',
+      parties: church || '',
+      searchable: [item.title, church, item.fileName],
+    };
+  },
 };
 
 export function presentDocumentHistory(item) {
@@ -177,4 +186,5 @@ export const DOCUMENT_TYPE_OPTIONS = [
   { value: 'car-sale', label: 'Compraventa' },
   { value: 'mutual', label: 'Mutuo' },
   { value: 'marriage', label: 'Matrimonio' },
+  { value: 'church', label: 'Iglesias' },
 ];

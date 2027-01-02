@@ -89,6 +89,7 @@ const TEMPLATE_DOCUMENTS = [
   { id: 'car-sale', label: 'Compraventa de vehículo' },
   { id: 'mutual', label: 'Mutuo' },
   { id: 'marriage', label: 'Matrimonio' },
+  { id: 'church', label: 'Iglesias' },
 ];
 
 const DocumentTemplateSettings = () => {

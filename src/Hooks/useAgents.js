@@ -38,8 +38,10 @@ export function useAgents({ clearSelectedAgent, updateSelectedAgent }) {
         currentAgents.filter((currentAgent) => currentAgent.id !== agent.id)
       );
       clearSelectedAgent(agent.id);
+      return true;
     } catch (error) {
       setAgentError(error.message);
+      return false;
     }
   };
 

@@ -1,16 +1,4 @@
-const ageAt = (birthDate, eventDate) => {
-  const birth = new Date(`${birthDate}T00:00:00`);
-  const event = new Date(`${eventDate}T00:00:00`);
-  if (Number.isNaN(birth.getTime()) || Number.isNaN(event.getTime()))
-    return null;
-  let age = event.getFullYear() - birth.getFullYear();
-  if (
-    event.getMonth() < birth.getMonth() ||
-    (event.getMonth() === birth.getMonth() && event.getDate() < birth.getDate())
-  )
-    age -= 1;
-  return age;
-};
+import { ageAt } from '../Functions/GetAge';
 
 const requiredPartyFields = {
   nombre: 'Ingrese los nombres.',

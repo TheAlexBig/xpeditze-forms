@@ -250,7 +250,7 @@ export function ReviewSection({
               <Stack spacing={2.5}>
                 {groups.map((group) => (
                   <ReviewGroup
-                    key={group.title}
+                    key={group.id ?? group.title}
                     title={group.title}
                     rows={group.values}
                   />

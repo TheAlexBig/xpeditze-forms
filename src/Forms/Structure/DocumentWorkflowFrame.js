@@ -173,19 +173,21 @@ export default function DocumentWorkflowFrame({
                   <StepButton
                     disabled={generating || index > lastStep}
                     onClick={() => onSelect(index)}
-                  >
-                    {label}
-                    {keepsDraftOnExit &&
+                    optional={
+                      keepsDraftOnExit &&
                       index >= lastStep &&
                       index !== activeStep && (
                         <Typography
                           component="span"
-                          display="block"
                           variant="caption"
+                          sx={{ display: 'block', mt: 0.25 }}
                         >
                           Por completar
                         </Typography>
-                      )}
+                      )
+                    }
+                  >
+                    {label}
                   </StepButton>
                 </Step>
               ))}

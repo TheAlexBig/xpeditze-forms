@@ -43,7 +43,7 @@ export default function DocumentReviewPanel({
           sx={{
             borderLeft: '3px solid',
             borderColor: 'primary.main',
-            bgcolor: 'primary.surface',
+            bgcolor: 'background.subtle',
             mt: 3,
             p: 2,
           }}

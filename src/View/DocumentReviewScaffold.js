@@ -2,12 +2,13 @@ import { useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
-import Chip from '@mui/material/Chip';
 import Collapse from '@mui/material/Collapse';
 import Divider from '@mui/material/Divider';
 import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import SummaryBanner from '../Design/SummaryBanner';
+import { outlinedSurface, paperSurface } from '../Design/surfaces';
 
 export const emptyReviewValue = 'Pendiente';
 
@@ -20,45 +21,14 @@ export const formatReviewValue = (value) =>
 
 export function ReviewSummary({ title, chips = [] }) {
   return (
-    <Box
-      sx={{
-        bgcolor: 'primary.surface',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        mb: 2.5,
-        px: { xs: 2, md: 2.5 },
-        py: 2,
-      }}
-    >
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={2}
-        sx={{
-          alignItems: { xs: 'flex-start', md: 'center' },
-          justifyContent: 'space-between',
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          <Typography color="text.secondary" fontWeight={650} variant="body2">
-            Resumen del documento
-          </Typography>
-          <Typography component="h3" fontWeight={750} variant="h5">
-            {title}
-          </Typography>
-        </Box>
-        <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
-          {chips.map((chip) => (
-            <Chip
-              key={chip}
-              label={chip}
-              size="small"
-              sx={{ bgcolor: 'background.paper' }}
-            />
-          ))}
-        </Stack>
-      </Stack>
-    </Box>
+    <SummaryBanner chips={chips} sx={{ mb: 2.5 }}>
+      <Typography color="text.secondary" fontWeight={650} variant="body2">
+        Resumen del documento
+      </Typography>
+      <Typography component="h3" fontWeight={750} variant="h5">
+        {title}
+      </Typography>
+    </SummaryBanner>
   );
 }
 
@@ -77,8 +47,8 @@ export function ReviewField({ label, value, wide = false }) {
     >
       <Box
         sx={{
-          bgcolor: '#f8faf7',
-          border: '1px solid',
+          ...outlinedSurface,
+          bgcolor: 'background.inset',
           borderColor: pending ? 'warning.light' : 'divider',
           borderRadius: 1.5,
           minWidth: 0,
@@ -150,7 +120,7 @@ export function ReviewSection({
   groups = [],
   content,
   onEdit,
-  accent = '#17695d',
+  accent = 'primary.main',
   expanded,
   onSelect,
 }) {
@@ -161,10 +131,7 @@ export function ReviewSection({
   return (
     <Box
       sx={{
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
+        ...paperSurface,
         mb: 2,
         overflow: 'hidden',
       }}
@@ -174,7 +141,7 @@ export function ReviewSection({
         spacing={1}
         sx={{
           alignItems: 'center',
-          bgcolor: expanded ? 'primary.surface' : 'background.paper',
+          bgcolor: expanded ? 'background.subtle' : 'background.paper',
           p: { xs: 1.25, sm: 1.5 },
         }}
       >
@@ -220,7 +187,7 @@ export function ReviewSection({
                 alignItems: 'center',
                 bgcolor: accent,
                 borderRadius: 1,
-                color: '#ffffff',
+                color: 'common.white',
                 display: 'flex',
                 gridArea: 'number',
                 fontSize: 13,

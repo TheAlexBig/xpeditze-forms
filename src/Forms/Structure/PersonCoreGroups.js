@@ -92,7 +92,7 @@ export default function PersonCoreGroups({
       <ProgressiveFieldGroup
         id="identity"
         title="Identidad personal"
-        accent="#2f7c70"
+        accent="accent.teal"
         complete={complete(values, identityFields)}
         errorCount={errorCount(identityFields)}
         expanded={activeGroup === 'identity'}
@@ -153,7 +153,7 @@ export default function PersonCoreGroups({
             ? 'Seleccione la identificación y registre el domicilio vigente.'
             : 'El DUI y la división territorial vigente se incorporarán al contrato.'
         }
-        accent="#8a6540"
+        accent="accent.bronze"
         complete={
           complete(values, documentFields) &&
           (!allowAlternativeIdentity || Boolean(identityType))
@@ -336,7 +336,7 @@ export default function PersonCoreGroups({
       <ProgressiveFieldGroup
         id="activity"
         title="Actividad"
-        accent="#b37d24"
+        accent="accent.ochre"
         complete={complete(values, ['oficio'])}
         errorCount={errorCount(['oficio'])}
         expanded={activeGroup === 'activity'}

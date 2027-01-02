@@ -5,7 +5,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import ButtonBase from '@mui/material/ButtonBase';
 import Grid from '@mui/material/Grid';
-import Container from '@mui/material/Container';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink, useNavigate } from 'react-router-dom';
@@ -19,7 +18,9 @@ import StartNewDocumentDialog from '../Forms/Dialogs/StartNewDocumentDialog';
 import { formatDateTime } from '../Functions/DateFormat';
 import { prepareHistoryDraft } from '../History/HistoryDraftNavigation';
 import { presentDocumentHistory } from '../History/DocumentHistoryPresentation';
-import Header from './Header';
+import { paperSurface } from '../Design/surfaces';
+import DocumentHistoryActions from '../History/DocumentHistoryActions';
+import GlobalPageLayout from '../View/GlobalPageLayout';
 import FeaturedPost from './FeaturedPost';
 
 const featuredPosts = [
@@ -103,227 +104,176 @@ export default function Blog({
   };
 
   return (
-    <>
-      <Header title="Xpeditze" />
+    <GlobalPageLayout dashboard>
       <StartNewDocumentDialog
         documentTitle={startingNew?.title}
         onCancel={() => setStartingNew(null)}
         onConfirm={startNew}
         open={Boolean(startingNew)}
       />
-      <Box
-        component="main"
-        sx={{
-          bgcolor: 'background.default',
-          minHeight: 'calc(100vh - 76px)',
-          py: { xs: 3, md: 5 },
-        }}
-      >
-        <Container maxWidth="lg">
-          {historyProps.error && (
-            <Alert severity="error" sx={{ mb: 2 }}>
-              {historyProps.error}
-            </Alert>
-          )}
+      {historyProps.error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {historyProps.error}
+        </Alert>
+      )}
 
-          {backupNeedsAttention(lastBackupAt) && (
-            <Alert
-              action={
-                <Button
-                  color="inherit"
-                  component={RouterLink}
-                  size="small"
-                  to="/configuracion"
-                >
-                  Respaldar
-                </Button>
-              }
-              severity="warning"
-              sx={{ mb: 2 }}
+      {backupNeedsAttention(lastBackupAt) && (
+        <Alert
+          action={
+            <Button
+              color="inherit"
+              component={RouterLink}
+              size="small"
+              to="/configuracion"
             >
-              {lastBackupAt
-                ? `El último respaldo registrado fue ${formatDateTime(lastBackupAt)}.`
-                : 'Aún no hay un respaldo registrado en este equipo.'}
-            </Alert>
-          )}
+              Respaldar
+            </Button>
+          }
+          severity="warning"
+          sx={{ mb: 2 }}
+        >
+          {lastBackupAt
+            ? `El último respaldo registrado fue ${formatDateTime(lastBackupAt)}.`
+            : 'Aún no hay un respaldo registrado en este equipo.'}
+        </Alert>
+      )}
 
-          <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
-            <Grid
-              size={{
-                xs: 12,
-                md: 8,
-              }}
-            >
-              <Box
+      <Grid container spacing={2} sx={{ alignItems: 'stretch' }}>
+        <Grid
+          size={{
+            xs: 12,
+            md: 8,
+          }}
+        >
+          <Box
+            sx={{
+              ...paperSurface,
+              height: '100%',
+              p: { xs: 2, md: 3 },
+            }}
+          >
+            <Typography component="h1" variant="h6" sx={{ mb: 0.5 }}>
+              Crear documento
+            </Typography>
+            <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
+              Elija un tipo de documento para comenzar.
+            </Typography>
+            <Grid container>
+              {featuredPosts.map((post) => (
+                <FeaturedPost
+                  key={post.to}
+                  post={post}
+                  hasDraft={
+                    savedDrafts.has(post.to) ||
+                    (post.to === '/compra-venta' && hasCarSaleDraft)
+                  }
+                  savedAt={savedDrafts.get(post.to)?.savedAt}
+                  onStartNew={() => setStartingNew(post)}
+                />
+              ))}
+            </Grid>
+          </Box>
+        </Grid>
+
+        <Grid
+          size={{
+            xs: 12,
+            md: 4,
+          }}
+        >
+          <Box
+            sx={{
+              ...paperSurface,
+              height: '100%',
+              p: { xs: 2, md: 3 },
+            }}
+          >
+            <Typography component="h2" variant="h6" sx={{ mb: 1.5 }}>
+              Accesos rápidos
+            </Typography>
+            {quickLinks.map((link) => (
+              <ButtonBase
+                component={RouterLink}
+                key={link.to}
+                to={link.to}
                 sx={{
-                  bgcolor: 'background.paper',
-                  border: '1px solid',
+                  borderTop: '1px solid',
                   borderColor: 'divider',
-                  borderRadius: 2,
-                  height: '100%',
-                  p: { xs: 2, md: 3 },
+                  display: 'block',
+                  py: 1.75,
+                  textAlign: 'left',
+                  width: '100%',
+                  '&:hover': { color: 'primary.main' },
                 }}
               >
-                <Typography component="h1" variant="h6" sx={{ mb: 0.5 }}>
-                  Crear documento
-                </Typography>
+                <Typography fontWeight={650}>{link.title}</Typography>
                 <Typography
                   color="text.secondary"
                   variant="body2"
-                  sx={{ mb: 2 }}
+                  sx={{ mt: 0.4 }}
                 >
-                  Elija un tipo de documento para comenzar.
+                  {link.description}
                 </Typography>
-                <Grid container>
-                  {featuredPosts.map((post) => (
-                    <FeaturedPost
-                      key={post.to}
-                      post={post}
-                      hasDraft={
-                        savedDrafts.has(post.to) ||
-                        (post.to === '/compra-venta' && hasCarSaleDraft)
-                      }
-                      savedAt={savedDrafts.get(post.to)?.savedAt}
-                      onStartNew={() => setStartingNew(post)}
-                    />
-                  ))}
-                </Grid>
-              </Box>
-            </Grid>
+              </ButtonBase>
+            ))}
+          </Box>
+        </Grid>
+      </Grid>
 
-            <Grid
-              size={{
-                xs: 12,
-                md: 4,
+      {recentDocuments.length > 0 && (
+        <Grid container spacing={2} sx={{ mt: 0 }}>
+          <Grid size={12}>
+            <Box
+              sx={{
+                ...paperSurface,
+                height: '100%',
+                p: { xs: 2, md: 2.5 },
               }}
             >
-              <Box
-                sx={{
-                  bgcolor: 'background.paper',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  borderRadius: 2,
-                  height: '100%',
-                  p: { xs: 2, md: 3 },
-                }}
-              >
-                <Typography component="h2" variant="h6" sx={{ mb: 1.5 }}>
-                  Accesos rápidos
-                </Typography>
-                {quickLinks.map((link) => (
-                  <ButtonBase
-                    component={RouterLink}
-                    key={link.to}
-                    to={link.to}
-                    sx={{
-                      borderTop: '1px solid',
-                      borderColor: 'divider',
-                      display: 'block',
-                      py: 1.75,
-                      textAlign: 'left',
-                      width: '100%',
-                      '&:hover': { color: 'primary.main' },
-                    }}
-                  >
-                    <Typography fontWeight={650}>{link.title}</Typography>
-                    <Typography
-                      color="text.secondary"
-                      variant="body2"
-                      sx={{ mt: 0.4 }}
+              <Typography component="h2" variant="h6">
+                Documentos recientes
+              </Typography>
+              <Typography color="text.secondary" variant="body2">
+                Descargue un archivo o reutilice sus datos.
+              </Typography>
+              <Stack sx={{ mt: 1.5 }}>
+                {recentDocuments.map((historyItem) => {
+                  const presentation = presentDocumentHistory(historyItem);
+                  return (
+                    <Stack
+                      direction={{ xs: 'column', sm: 'row' }}
+                      key={historyItem.id}
+                      spacing={1}
+                      sx={{
+                        alignItems: { sm: 'center' },
+                        borderTop: '1px solid',
+                        borderColor: 'divider',
+                        justifyContent: 'space-between',
+                        py: 1.1,
+                      }}
                     >
-                      {link.description}
-                    </Typography>
-                  </ButtonBase>
-                ))}
-              </Box>
-            </Grid>
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography fontWeight={650} variant="body2">
+                          {presentation.title}
+                        </Typography>
+                        <Typography color="text.secondary" variant="caption">
+                          {formatDateTime(historyItem.createdAt)}
+                        </Typography>
+                      </Box>
+                      <DocumentHistoryActions
+                        item={historyItem}
+                        onLoad={reuseDocument}
+                        onDownload={historyProps.download}
+                      />
+                    </Stack>
+                  );
+                })}
+              </Stack>
+            </Box>
           </Grid>
-
-          {recentDocuments.length > 0 && (
-            <Grid container spacing={2} sx={{ mt: 0 }}>
-              <Grid size={12}>
-                <Box
-                  sx={{
-                    bgcolor: 'background.paper',
-                    border: '1px solid',
-                    borderColor: 'divider',
-                    borderRadius: 2,
-                    height: '100%',
-                    p: { xs: 2, md: 2.5 },
-                  }}
-                >
-                  <Typography component="h2" variant="h6">
-                    Documentos recientes
-                  </Typography>
-                  <Typography color="text.secondary" variant="body2">
-                    Descargue un archivo o reutilice sus datos.
-                  </Typography>
-                  <Stack sx={{ mt: 1.5 }}>
-                    {recentDocuments.map((historyItem) => {
-                      const presentation = presentDocumentHistory(historyItem);
-                      return (
-                        <Stack
-                          direction={{ xs: 'column', sm: 'row' }}
-                          key={historyItem.id}
-                          spacing={1}
-                          sx={{
-                            alignItems: { sm: 'center' },
-                            borderTop: '1px solid',
-                            borderColor: 'divider',
-                            justifyContent: 'space-between',
-                            py: 1.1,
-                          }}
-                        >
-                          <Box sx={{ minWidth: 0 }}>
-                            <Typography fontWeight={650} variant="body2">
-                              {presentation.title}
-                            </Typography>
-                            <Typography
-                              color="text.secondary"
-                              variant="caption"
-                            >
-                              {formatDateTime(historyItem.createdAt)}
-                            </Typography>
-                          </Box>
-                          <Stack direction="row" spacing={0.5}>
-                            <Button
-                              disabled={
-                                !Object.keys(historyItem.draft || {}).length
-                              }
-                              onClick={() => reuseDocument(historyItem)}
-                              size="small"
-                              variant="outlined"
-                            >
-                              Usar como base
-                            </Button>
-                            <Button
-                              onClick={() =>
-                                historyProps.download(historyItem, 'docx')
-                              }
-                              size="small"
-                            >
-                              Word
-                            </Button>
-                            <Button
-                              onClick={() =>
-                                historyProps.download(historyItem, 'pdf')
-                              }
-                              size="small"
-                            >
-                              PDF
-                            </Button>
-                          </Stack>
-                        </Stack>
-                      );
-                    })}
-                  </Stack>
-                </Box>
-              </Grid>
-            </Grid>
-          )}
-        </Container>
-      </Box>
-    </>
+        </Grid>
+      )}
+    </GlobalPageLayout>
   );
 }
 

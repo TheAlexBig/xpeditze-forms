@@ -23,7 +23,7 @@ import { useLicense } from './Hooks/useLicense';
 import { useMaintenanceTools } from './Hooks/useMaintenanceTools';
 import LicenseActivation from './License/LicenseActivation';
 import ScrollToTop from './View/ScrollToTop';
-import theme from './Theme';
+import theme from './Design/theme';
 
 const Blog = lazy(() => import('./HomePage/Blog'));
 const CarSale = lazy(() => import('./Forms/CarSale'));

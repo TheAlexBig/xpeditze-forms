@@ -194,7 +194,7 @@ const CarStructure = ({
           <ProgressiveFieldGroup
             id="identification"
             title="Identificación del vehículo"
-            accent="#2f7c70"
+            accent="accent.teal"
             complete={fieldsAreComplete(values, identificationFields)}
             errorCount={countFieldErrors(
               errors,
@@ -281,7 +281,7 @@ const CarStructure = ({
           <ProgressiveFieldGroup
             id="classification"
             title="Clasificación y propiedad"
-            accent="#b37d24"
+            accent="accent.ochre"
             complete={fieldsAreComplete(values, classificationFields)}
             errorCount={countFieldErrors(
               errors,
@@ -383,7 +383,7 @@ const CarStructure = ({
                 ? 'Complete las capacidades y características exclusivas del camión pesado.'
                 : 'Indique la capacidad y la unidad registradas para el vehículo.'
             }
-            accent="#52766e"
+            accent="accent.sage"
             complete={fieldsAreComplete(
               values,
               isHeavyTruck(values.clase)
@@ -513,7 +513,7 @@ const CarStructure = ({
             id="registration"
             title="Números registrales"
             description="Marque “No consta” únicamente cuando el dato no aparezca en la documentación."
-            accent="#8a6540"
+            accent="accent.bronze"
             complete={fieldsAreComplete(values, registrationFields)}
             errorCount={countFieldErrors(
               errors,

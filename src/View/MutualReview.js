@@ -115,7 +115,7 @@ export default function MutualReview({ data, onEdit }) {
   const sections = [
     {
       title: 'Responsables',
-      accent: '#17695d',
+      accent: 'primary.main',
       summary: fullName(data.agent),
       step: 0,
       values: [
@@ -126,21 +126,21 @@ export default function MutualReview({ data, onEdit }) {
     },
     {
       title: 'Deudor',
-      accent: '#2f7c70',
+      accent: 'accent.teal',
       summary: `${fullName(data.debtor)} · ${data.debtor.documento || emptyValue}`,
       step: 1,
       groups: partyGroups(data.debtor),
     },
     {
       title: 'Acreedor',
-      accent: '#8a6540',
+      accent: 'accent.bronze',
       summary: `${fullName(data.creditor)} · ${data.creditor.documento || emptyValue}`,
       step: 2,
       groups: partyGroups(data.creditor),
     },
     {
       title: 'Condiciones del mutuo',
-      accent: '#52766e',
+      accent: 'accent.sage',
       summary: `${
         data.terms.amount ? formatMutualMoney(data.terms.amount) : emptyValue
       } · ${data.terms.term || emptyValue}`,
@@ -270,7 +270,7 @@ export default function MutualReview({ data, onEdit }) {
       ? [
           {
             title: 'Fiador o garante',
-            accent: '#735c91',
+            accent: 'accent.violet',
             summary: fullName(data.guarantor),
             step: 4,
             groups: partyGroups(data.guarantor),
@@ -281,7 +281,7 @@ export default function MutualReview({ data, onEdit }) {
       ? [
           {
             title: 'Vehículo en garantía',
-            accent: '#735c91',
+            accent: 'accent.violet',
             summary: `${data.pledgedVehicle?.placa || emptyValue} · ${[
               data.pledgedVehicle?.marca,
               data.pledgedVehicle?.modelo,
@@ -303,7 +303,7 @@ export default function MutualReview({ data, onEdit }) {
       ? [
           {
             title: 'Plan de pagos',
-            accent: '#17695d',
+            accent: 'primary.main',
             summary: `${formatMutualMoney(preview.total)} · ${formatMutualPaymentFrequency(preview)}`,
             step: 3,
             content: (

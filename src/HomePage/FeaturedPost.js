@@ -5,6 +5,7 @@ import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import { Link as RouterLink } from 'react-router-dom';
+import { subtleSurface } from '../Design/surfaces';
 import { formatDateTime } from '../Functions/DateFormat';
 
 export default function FeaturedPost({ post, hasDraft, savedAt, onStartNew }) {
@@ -15,10 +16,7 @@ export default function FeaturedPost({ post, hasDraft, savedAt, onStartNew }) {
         spacing={1.5}
         sx={{
           alignItems: { xs: 'stretch', sm: 'center' },
-          bgcolor: '#f4f8f5',
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: 2,
+          ...subtleSurface,
           justifyContent: 'space-between',
           p: { xs: 1.5, sm: 2 },
         }}

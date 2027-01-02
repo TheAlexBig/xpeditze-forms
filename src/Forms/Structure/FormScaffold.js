@@ -6,69 +6,52 @@ import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
+import SummaryBanner from '../../Design/SummaryBanner';
+import { outlinedSurface, paperSurface } from '../../Design/surfaces';
 
 const emptySummary = 'Pendiente';
+const fieldGroupBody = {
+  bgcolor: 'background.inset',
+  p: { xs: 1.5, sm: 2.25 },
+};
 
 export function FormHeading({ title, description, eyebrow, summary = [] }) {
   return (
-    <Box
-      sx={{
-        bgcolor: '#f4f8f5',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        mb: 3,
-        px: { xs: 2, md: 2.5 },
-        py: 2.25,
-      }}
+    <SummaryBanner
+      chips={summary.map(
+        ({ label, value }) => `${label}: ${value || emptySummary}`
+      )}
+      sx={{ mb: 3, py: 2.25 }}
     >
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        spacing={2}
-        sx={{
-          alignItems: { xs: 'flex-start', md: 'center' },
-          justifyContent: 'space-between',
-        }}
-      >
-        <Box sx={{ minWidth: 0 }}>
-          {eyebrow && (
-            <Typography
-              color="primary.main"
-              fontWeight={700}
-              sx={{ mb: 0.25 }}
-              variant="overline"
-            >
-              {eyebrow}
-            </Typography>
-          )}
-          <Typography component="h2" variant="h5" sx={{ mb: 0.5 }}>
-            {title}
-          </Typography>
-          <Typography color="text.secondary" variant="body2">
-            {description}
-          </Typography>
-        </Box>
-        {summary.length > 0 && (
-          <Stack
-            direction="row"
-            sx={{
-              flexWrap: 'wrap',
-              gap: 1,
-              justifyContent: { xs: 'flex-start', md: 'flex-end' },
-              maxWidth: { md: 420 },
-            }}
-          >
-            {summary.map(({ label, value }) => (
-              <Chip
-                key={label}
-                label={`${label}: ${value || emptySummary}`}
-                size="small"
-                sx={{ bgcolor: 'background.paper' }}
-              />
-            ))}
-          </Stack>
-        )}
-      </Stack>
+      {eyebrow && (
+        <Typography
+          color="primary.main"
+          fontWeight={700}
+          sx={{ mb: 0.25 }}
+          variant="overline"
+        >
+          {eyebrow}
+        </Typography>
+      )}
+      <Typography component="h2" variant="h5" sx={{ mb: 0.5 }}>
+        {title}
+      </Typography>
+      <Typography color="text.secondary" variant="body2">
+        {description}
+      </Typography>
+    </SummaryBanner>
+  );
+}
+
+function FieldGroupLabel({ title, description }) {
+  return (
+    <Box sx={{ minWidth: 0 }}>
+      <Typography fontWeight={700}>{title}</Typography>
+      {description && (
+        <Typography color="text.secondary" variant="body2">
+          {description}
+        </Typography>
+      )}
     </Box>
   );
 }
@@ -77,15 +60,12 @@ export function FieldGroup({
   title,
   description,
   children,
-  accent = '#17695d',
+  accent = 'primary.main',
 }) {
   return (
     <Box
       sx={{
-        bgcolor: 'background.paper',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
+        ...paperSurface,
         mb: { xs: 3, md: 3.5 },
         overflow: 'hidden',
       }}
@@ -110,23 +90,9 @@ export function FieldGroup({
             width: { xs: 42, sm: 8 },
           }}
         />
-        <Box sx={{ minWidth: 0 }}>
-          <Typography fontWeight={700}>{title}</Typography>
-          {description && (
-            <Typography color="text.secondary" variant="body2">
-              {description}
-            </Typography>
-          )}
-        </Box>
+        <FieldGroupLabel title={title} description={description} />
       </Stack>
-      <Box
-        sx={{
-          bgcolor: '#f8faf7',
-          p: { xs: 1.5, sm: 2.25 },
-        }}
-      >
-        {children}
-      </Box>
+      <Box sx={fieldGroupBody}>{children}</Box>
     </Box>
   );
 }
@@ -152,7 +118,7 @@ export function ProgressiveFieldGroup({
   title,
   description,
   children,
-  accent = '#17695d',
+  accent = 'primary.main',
   expanded,
   onSelect,
   errorCount = 0,
@@ -173,7 +139,7 @@ export function ProgressiveFieldGroup({
       expanded={expanded}
       onChange={(_, open) => onSelect(open ? id : null)}
       sx={{
-        border: '1px solid',
+        ...outlinedSurface,
         borderColor: errorCount ? 'error.main' : 'divider',
         borderRadius: '8px !important',
         boxShadow: 'none',
@@ -187,7 +153,7 @@ export function ProgressiveFieldGroup({
         expandIcon={<Typography aria-hidden="true">⌄</Typography>}
         id={`${id}-header`}
         sx={{
-          bgcolor: expanded ? '#f4f8f5' : 'background.paper',
+          bgcolor: expanded ? 'background.subtle' : 'background.paper',
           minHeight: 64,
           px: { xs: 1.5, sm: 2 },
           '& .MuiAccordionSummary-content': { my: 1.25 },
@@ -214,14 +180,7 @@ export function ProgressiveFieldGroup({
                 width: 8,
               }}
             />
-            <Box sx={{ minWidth: 0 }}>
-              <Typography fontWeight={700}>{title}</Typography>
-              {description && (
-                <Typography color="text.secondary" variant="body2">
-                  {description}
-                </Typography>
-              )}
-            </Box>
+            <FieldGroupLabel title={title} description={description} />
           </Stack>
           <Chip color={status.color} label={status.label} size="small" />
         </Stack>
@@ -229,68 +188,11 @@ export function ProgressiveFieldGroup({
       <AccordionDetails
         aria-labelledby={`${id}-header`}
         id={`${id}-content`}
-        sx={{ bgcolor: '#f8faf7', p: { xs: 1.5, sm: 2.25 } }}
+        sx={fieldGroupBody}
       >
         {children}
       </AccordionDetails>
     </Accordion>
-  );
-}
-
-export function EmptyState({ children }) {
-  return (
-    <Box
-      sx={{
-        bgcolor: '#f4f8f5',
-        border: '1px dashed',
-        borderColor: 'divider',
-        borderRadius: 2,
-        px: 2,
-        py: 2.25,
-      }}
-    >
-      <Typography color="text.secondary" variant="body2">
-        {children}
-      </Typography>
-    </Box>
-  );
-}
-
-export function SectionHeader({ title, description }) {
-  return (
-    <Box
-      sx={{
-        borderLeft: '3px solid',
-        borderLeftColor: 'secondary.main',
-        mb: 2.5,
-        pl: 1.5,
-      }}
-    >
-      <Typography component="h2" variant="h5">
-        {title}
-      </Typography>
-      {description && (
-        <Typography color="text.secondary" sx={{ mt: 0.5 }} variant="body2">
-          {description}
-        </Typography>
-      )}
-    </Box>
-  );
-}
-
-export function SurfaceRow({ children }) {
-  return (
-    <Box
-      sx={{
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        px: { xs: 1.5, sm: 2 },
-        py: 1.5,
-      }}
-    >
-      {children}
-    </Box>
   );
 }
 

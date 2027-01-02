@@ -91,7 +91,7 @@ const AgentStructure = ({
           <ProgressiveFieldGroup
             id="identity"
             title="Información de la persona"
-            accent="#17695d"
+            accent="primary.main"
             complete={identityIsComplete(values)}
             errorCount={countFieldErrors(
               errors,
@@ -189,7 +189,7 @@ const AgentStructure = ({
             id="domicile"
             title="Domicilio"
             description="Seleccione la división territorial correspondiente."
-            accent="#2f7c70"
+            accent="accent.teal"
             complete={fieldsAreComplete(values, domicileFields)}
             errorCount={countFieldErrors(
               errors,

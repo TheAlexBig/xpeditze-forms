@@ -1,63 +1,47 @@
 import { esES } from '@mui/material/locale';
 import { createTheme } from '@mui/material/styles';
+import { borderRadius, colors, fonts } from './tokens';
 
 const options = {
   palette: {
-    primary: {
-      main: '#17695d',
-      dark: '#132f2b',
-      light: '#dff2ea',
-      surface: '#f4f8f5',
-      contrastText: '#ffffff',
-    },
-    secondary: {
-      main: '#d9a441',
-      dark: '#a8751f',
-      light: '#f4dfb3',
-      contrastText: '#132f2b',
-    },
-    background: {
-      default: '#f3f6f2',
-      paper: '#fbfcf9',
-    },
-    text: {
-      primary: '#172321',
-      secondary: '#60706c',
-    },
-    divider: '#dce4df',
+    primary: colors.primary,
+    secondary: colors.secondary,
+    background: colors.background,
+    text: colors.text,
+    accent: colors.accent,
+    common: colors.common,
+    divider: colors.divider,
   },
-  shape: {
-    borderRadius: 8,
-  },
+  shape: { borderRadius },
   typography: {
-    fontFamily: '"DM Sans", "Segoe UI", Arial, sans-serif',
+    fontFamily: fonts.body,
     h1: {
       fontWeight: 700,
-      fontFamily: '"Libre Franklin", "Segoe UI", sans-serif',
+      fontFamily: fonts.heading,
       letterSpacing: '-0.04em',
     },
     h2: {
       fontWeight: 700,
-      fontFamily: '"Libre Franklin", "Segoe UI", sans-serif',
+      fontFamily: fonts.heading,
       letterSpacing: '-0.035em',
     },
     h3: {
       fontWeight: 700,
-      fontFamily: '"Libre Franklin", "Segoe UI", sans-serif',
+      fontFamily: fonts.heading,
       letterSpacing: '-0.03em',
     },
     h4: {
       fontWeight: 700,
-      fontFamily: '"Libre Franklin", "Segoe UI", sans-serif',
+      fontFamily: fonts.heading,
       letterSpacing: '-0.03em',
     },
     h5: {
       fontWeight: 650,
-      fontFamily: '"Libre Franklin", "Segoe UI", sans-serif',
+      fontFamily: fonts.heading,
       letterSpacing: '-0.025em',
     },
     h6: {
-      fontFamily: '"Libre Franklin", "Segoe UI", sans-serif',
+      fontFamily: fonts.heading,
       fontWeight: 700,
       letterSpacing: '-0.02em',
     },
@@ -71,6 +55,16 @@ const options = {
     },
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          minWidth: 320,
+          WebkitFontSmoothing: 'antialiased',
+          MozOsxFontSmoothing: 'grayscale',
+        },
+        a: { color: 'inherit', textDecoration: 'none' },
+      },
+    },
     MuiButton: {
       defaultProps: {
         disableElevation: true,
@@ -104,7 +98,7 @@ const options = {
       styleOverrides: {
         root: {
           backgroundImage: 'none',
-          borderRadius: 8,
+          borderRadius,
         },
       },
     },
@@ -112,9 +106,9 @@ const options = {
       styleOverrides: {
         root: {
           borderRadius: 6,
-          backgroundColor: '#ffffff',
+          backgroundColor: colors.common.white,
           '&.Mui-focused': {
-            backgroundColor: '#ffffff',
+            backgroundColor: colors.common.white,
           },
         },
       },
@@ -127,14 +121,14 @@ const options = {
     MuiAlert: {
       styleOverrides: {
         root: {
-          borderRadius: 8,
+          borderRadius,
         },
       },
     },
     MuiChip: {
       styleOverrides: {
         root: {
-          borderColor: '#cbd9d3',
+          borderColor: colors.chipBorder,
           fontWeight: 600,
         },
       },
@@ -142,14 +136,14 @@ const options = {
     MuiAppBar: {
       styleOverrides: {
         root: {
-          backgroundColor: '#fbfcf9',
+          backgroundColor: colors.background.paper,
         },
       },
     },
     MuiDialog: {
       styleOverrides: {
         paper: {
-          border: '1px solid #dce4df',
+          border: `1px solid ${colors.divider}`,
           borderRadius: 12,
         },
       },
@@ -157,14 +151,14 @@ const options = {
     MuiTableHead: {
       styleOverrides: {
         root: {
-          backgroundColor: '#edf4f0',
+          backgroundColor: colors.tableHeader.background,
         },
       },
     },
     MuiTableCell: {
       styleOverrides: {
         head: {
-          color: '#34504a',
+          color: colors.tableHeader.text,
           fontSize: 12,
           fontWeight: 700,
           letterSpacing: '0.04em',
